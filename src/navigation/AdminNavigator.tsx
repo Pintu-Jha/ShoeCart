@@ -12,9 +12,9 @@ const Stack = createNativeStackNavigator<AdminStackParamList>();
 
 const AdminNavigator = () => {
   return (
-    <Stack.Navigator>
-      <Stack.Screen name="ShoeList" component={ShoeListScreen} options={{ title: 'Admin - Inventory' }} />
-      <Stack.Screen name="ShoeForm" component={ShoeFormScreen} options={{ title: 'Shoe Details' }} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="ShoeList" component={ShoeListScreen} />
+      <Stack.Screen name="ShoeForm" component={ShoeFormScreen} />
     </Stack.Navigator>
   );
 };

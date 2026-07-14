@@ -5,6 +5,7 @@ import { useAppSelector } from '../store/hooks';
 import RoleSelectScreen from '../screens/auth/RoleSelectScreen';
 import AdminNavigator from './AdminNavigator';
 import UserNavigator from './UserNavigator';
+import { Colors } from '../utils/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -13,7 +14,7 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}>
         {!role ? (
           <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
         ) : role === 'Admin' ? (

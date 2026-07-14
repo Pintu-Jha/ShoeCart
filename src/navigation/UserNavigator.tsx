@@ -16,11 +16,11 @@ const Stack = createNativeStackNavigator<UserStackParamList>();
 
 const UserNavigator = () => {
   return (
-    <Stack.Navigator>
-      <Stack.Screen name="ShoeCatalog" component={ShoeCatalogScreen} options={{ title: 'Catalog' }} />
-      <Stack.Screen name="ShoeDetail" component={ShoeDetailScreen} options={{ title: 'Shoe Details' }} />
-      <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'Your Cart' }} />
-      <Stack.Screen name="Orders" component={OrdersScreen} options={{ title: 'Your Orders' }} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="ShoeCatalog" component={ShoeCatalogScreen} />
+      <Stack.Screen name="ShoeDetail" component={ShoeDetailScreen} />
+      <Stack.Screen name="Cart" component={CartScreen} />
+      <Stack.Screen name="Orders" component={OrdersScreen} />
     </Stack.Navigator>
   );
 };
