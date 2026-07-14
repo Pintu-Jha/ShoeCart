@@ -1,0 +1,23 @@
+export type Role = 'Admin' | 'User' | null;
+
+export interface Shoe {
+  id: string;
+  brand: string;
+  name: string;
+  price: number;
+  sizes: number[];
+  imageUri?: string;
+}
+
+export interface CartItem {
+  shoeId: string;
+  size: number;
+  qty: number;
+}
+
+export interface Order {
+  id: string;
+  items: CartItem[];
+  total: number;
+  date: string;
+}
