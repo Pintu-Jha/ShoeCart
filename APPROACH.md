@@ -4,7 +4,7 @@
 - **React Native CLI**: Chosen over Expo to demonstrate production-level bare workflow setup.
 - **TypeScript**: Used for robust type safety and preventing runtime errors.
 - **Redux Toolkit & redux-persist**: Used for global state management and persisting the cart, orders, and inventory (using AsyncStorage).
-- **React Native Paper**: Selected as the Material Design equivalent for React Native.
+- **Custom Design System**: Built a reusable token-based theme (`theme.ts`) and shared UI components instead of using a UI library like React Native Paper, ensuring consistent rendering, premium glassmorphism aesthetics, and avoiding platform-specific layout bugs.
 - **React Navigation**: Stack navigators used for routing, separated by Role (Admin vs User).
 
 ## Omitted Features & Mocks
