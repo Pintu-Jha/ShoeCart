@@ -1,49 +1,46 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
   StatusBar,
   TouchableOpacity,
 } from 'react-native';
-import { Text } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from '../../components/Icon';
 import { useAppSelector } from '../../store/hooks';
 import { Order } from '../../types';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
-const OrderCard = ({ order, shoes }: { order: Order; shoes: ReturnType<typeof useAppSelector> }) => {
-  const formattedDate = new Date(order.date).toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: 'numeric',
-  });
-
+// ─── Order Card ───────────────────────────────────────────────────────────────
+const OrderCard = ({ order, shoes }: { order: Order; shoes: any[] }) => {
+  const date = new Date(order.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   return (
-    <View style={styles.card}>
-      {/* Card header */}
-      <LinearGradient
-        colors={[Colors.surfaceElevated, Colors.surfaceCard]}
-        style={styles.cardHeader}
-      >
-        <View>
-          <Text style={styles.orderId}>Order #{order.id.slice(-6).toUpperCase()}</Text>
-          <Text style={styles.orderDate}>{formattedDate}</Text>
+    <View style={c.card}>
+      <View style={c.cardHead}>
+        <View style={c.cardHeadLeft}>
+          <View style={c.orderIconWrap}>
+            <Icon name="receipt-long" size={18} color="#A78BFA" />
+          </View>
+          <View>
+            <Text style={c.orderId}>#{order.id.slice(-6).toUpperCase()}</Text>
+            <Text style={c.orderDate}>{date}</Text>
+          </View>
         </View>
-        <View style={styles.totalPill}>
-          <Text style={styles.totalPillText}>${order.total.toFixed(2)}</Text>
+        <View style={c.totalPill}>
+          <Text style={c.totalPillTxt}>${order.total.toFixed(2)}</Text>
         </View>
-      </LinearGradient>
-
-      {/* Items */}
-      <View style={styles.cardBody}>
+      </View>
+      <View style={c.items}>
         {order.items.map((item, i) => {
-          const shoe = (shoes as any[]).find((s: any) => s.id === item.shoeId);
+          const shoe = shoes.find(s => s.id === item.shoeId);
           return (
-            <View key={i} style={styles.itemRow}>
-              <View style={styles.itemDot} />
-              <Text style={styles.itemText} numberOfLines={1}>
-                {shoe ? `${shoe.brand} ${shoe.name}` : 'Unknown Shoe'}
+            <View key={i} style={c.itemRow}>
+              <View style={c.dot} />
+              <Text style={c.itemName} numberOfLines={1}>
+                {shoe ? `${shoe.brand} ${shoe.name}` : 'Deleted shoe'}
               </Text>
-              <Text style={styles.itemMeta}>Sz {item.size} × {item.qty}</Text>
+              <Text style={c.itemMeta}>Sz {item.size} × {item.qty}</Text>
             </View>
           );
         })}
@@ -52,34 +49,54 @@ const OrderCard = ({ order, shoes }: { order: Order; shoes: ReturnType<typeof us
   );
 };
 
+const c = StyleSheet.create({
+  card: { backgroundColor: '#1E1E35', borderRadius: 16, borderWidth: 1, borderColor: '#2D2D4E', marginBottom: 14, overflow: 'hidden' },
+  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: '#2D2D4E', backgroundColor: '#22223B' },
+  cardHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  orderIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(124,58,237,0.2)', alignItems: 'center', justifyContent: 'center' },
+  orderId: { fontSize: 15, fontWeight: '800', color: '#F9FAFB' },
+  orderDate: { fontSize: 11, color: '#6B7280', marginTop: 1 },
+  totalPill: { backgroundColor: '#7C3AED', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
+  totalPillTxt: { fontSize: 14, fontWeight: '800', color: '#fff' },
+  items: { padding: 14 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#A78BFA', marginRight: 10, flexShrink: 0 },
+  itemName: { flex: 1, fontSize: 13, color: '#9CA3AF' },
+  itemMeta: { fontSize: 12, color: '#6B7280', fontWeight: '600', marginLeft: 8 },
+});
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
 const OrdersScreen = ({ navigation }: any) => {
-  const orders = useAppSelector(state => state.orders.items);
+  const orders = useAppSelector(state => [...state.orders.items].reverse());
   const shoes = useAppSelector(state => state.shoes.items);
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
-
-      {/* Header */}
-      <LinearGradient colors={[Colors.background, Colors.surface]} style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backBtnText}>←</Text>
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
+          <Icon name="arrow-back" size={22} color="#F9FAFB" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Order History</Text>
-        <Text style={styles.headerCount}>{orders.length} order{orders.length !== 1 ? 's' : ''}</Text>
-      </LinearGradient>
+        <Text style={s.title}>Order History</Text>
+        <View style={s.countPill}>
+          <Text style={s.countTxt}>{orders.length}</Text>
+        </View>
+      </View>
 
       <FlatList
-        data={[...orders].reverse()} // newest first
+        data={orders}
         keyExtractor={item => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={s.list}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => <OrderCard order={item} shoes={shoes} />}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>📦</Text>
-            <Text style={styles.emptyTitle}>No orders yet</Text>
-            <Text style={styles.emptySubtitle}>Your order history will appear here after checkout</Text>
+          <View style={s.empty}>
+            <View style={s.emptyIconWrap}>
+              <Icon name="inventory-2" size={48} color="#4B5563" />
+            </View>
+            <Text style={s.emptyTitle}>No orders yet</Text>
+            <Text style={s.emptySub}>Your order history will appear here after checkout</Text>
           </View>
         }
       />
@@ -87,61 +104,18 @@ const OrdersScreen = ({ navigation }: any) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    paddingTop: StatusBar.currentHeight || 44,
-    paddingBottom: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surfaceElevated,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backBtnText: { fontSize: 20, color: Colors.textPrimary, fontWeight: '700' },
-  headerTitle: { flex: 1, fontSize: FontSizes.xl, fontWeight: '800', color: Colors.textPrimary },
-  headerCount: { fontSize: FontSizes.sm, color: Colors.textMuted },
-  list: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
-  card: {
-    backgroundColor: Colors.surfaceCard,
-    borderRadius: Radius.lg,
-    marginBottom: Spacing.md,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  orderId: { fontSize: FontSizes.md, fontWeight: '700', color: Colors.textPrimary },
-  orderDate: { fontSize: FontSizes.xs, color: Colors.textMuted, marginTop: 2 },
-  totalPill: {
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-  },
-  totalPillText: { fontSize: FontSizes.md, fontWeight: '800', color: Colors.white },
-  cardBody: { padding: Spacing.md, gap: Spacing.xs },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  itemDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.primaryLight },
-  itemText: { flex: 1, fontSize: FontSizes.sm, color: Colors.textSecondary },
-  itemMeta: { fontSize: FontSizes.sm, color: Colors.textMuted, fontWeight: '600' },
-  // Empty
-  emptyState: { flex: 1, alignItems: 'center', paddingTop: 80 },
-  emptyEmoji: { fontSize: 72 },
-  emptyTitle: { fontSize: FontSizes.xl, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.lg },
-  emptySubtitle: { fontSize: FontSizes.md, color: Colors.textSecondary, marginTop: Spacing.xs, textAlign: 'center' },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#2D2D4E', backgroundColor: '#0F0F1A' },
+  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#22223B', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#F9FAFB' },
+  countPill: { backgroundColor: '#22223B', borderRadius: 12, minWidth: 28, height: 28, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  countTxt: { fontSize: 13, fontWeight: '700', color: '#A78BFA' },
+  list: { padding: 16, paddingBottom: 40 },
+  empty: { alignItems: 'center', paddingTop: 80 },
+  emptyIconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: '#1E1E35', alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#F9FAFB', marginTop: 16 },
+  emptySub: { fontSize: 14, color: '#9CA3AF', marginTop: 6, textAlign: 'center', lineHeight: 20 },
 });
 
 export default OrdersScreen;

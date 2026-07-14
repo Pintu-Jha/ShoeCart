@@ -1,118 +1,132 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   StatusBar,
+  TouchableOpacity,
   Dimensions,
   Image,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from '../../components/Icon';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UserStackParamList } from '../../navigation/UserNavigator';
 import { setRole } from '../../store/slices/authSlice';
 import { Shoe } from '../../types';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
 type Props = NativeStackScreenProps<UserStackParamList, 'ShoeCatalog'>;
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - Spacing.lg * 2 - Spacing.sm) / 2;
 
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = (width - 16 * 3) / 2;
+
+// ─── Shoe Card ────────────────────────────────────────────────────────────────
 const ShoeCard = ({ item, onPress }: { item: Shoe; onPress: () => void }) => (
-  <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.cardTouch}>
-    <View style={styles.card}>
-      <View style={styles.cardImageContainer}>
-        {item.imageUri ? (
-          <Image source={{ uri: item.imageUri }} style={styles.cardImage} />
-        ) : (
-          <LinearGradient
-            colors={[Colors.surfaceElevated, Colors.surface]}
-            style={styles.cardImagePlaceholder}
-          >
-            <Text style={styles.cardEmoji}>👟</Text>
-          </LinearGradient>
-        )}
-        <View style={styles.priceTag}>
-          <Text style={styles.priceTagText}>${item.price}</Text>
-        </View>
+  <TouchableOpacity activeOpacity={0.85} onPress={onPress} style={[card.wrap, { width: CARD_WIDTH }]}>
+    {/* Image */}
+    <View style={card.imageBox}>
+      {item.imageUri ? (
+        <Image source={{ uri: item.imageUri }} style={card.image} />
+      ) : (
+        <LinearGradient colors={['#22223B', '#1A1A2E']} style={card.imagePlaceholder}>
+          <Icon name="directions-run" size={48} color="#4B5563" />
+        </LinearGradient>
+      )}
+      <View style={card.priceBadge}>
+        <Text style={card.priceText}>${item.price}</Text>
       </View>
-      <View style={styles.cardContent}>
-        <Text style={styles.cardBrand}>{item.brand}</Text>
-        <Text style={styles.cardName} numberOfLines={2}>{item.name}</Text>
-        <View style={styles.sizesRow}>
-          {item.sizes.slice(0, 3).map(s => (
-            <View key={s} style={styles.sizeChip}>
-              <Text style={styles.sizeChipText}>{s}</Text>
-            </View>
-          ))}
-          {item.sizes.length > 3 && (
-            <Text style={styles.moreSizes}>+{item.sizes.length - 3}</Text>
-          )}
-        </View>
+    </View>
+
+    {/* Info */}
+    <View style={card.info}>
+      <Text style={card.brand} numberOfLines={1}>{item.brand.toUpperCase()}</Text>
+      <Text style={card.name} numberOfLines={2}>{item.name}</Text>
+      <View style={card.sizes}>
+        {item.sizes.slice(0, 3).map(s => (
+          <View key={s} style={card.chip}>
+            <Text style={card.chipText}>{s}</Text>
+          </View>
+        ))}
+        {item.sizes.length > 3 && (
+          <Text style={card.more}>+{item.sizes.length - 3}</Text>
+        )}
       </View>
     </View>
   </TouchableOpacity>
 );
 
+const card = StyleSheet.create({
+  wrap: { marginBottom: 16, backgroundColor: '#1E1E35', borderRadius: 16, borderWidth: 1, borderColor: '#2D2D4E', overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
+  imageBox: { position: 'relative', width: '100%', height: 130 },
+  image: { width: '100%', height: '100%', resizeMode: 'cover' },
+  imagePlaceholder: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+  priceBadge: { position: 'absolute', bottom: 8, right: 8, backgroundColor: '#7C3AED', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 },
+  priceText: { fontSize: 11, fontWeight: '800', color: '#fff' },
+  info: { padding: 10 },
+  brand: { fontSize: 10, fontWeight: '700', color: '#A78BFA', letterSpacing: 1, marginBottom: 2 },
+  name: { fontSize: 13, fontWeight: '600', color: '#F9FAFB', lineHeight: 18, marginBottom: 6 },
+  sizes: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  chip: { backgroundColor: '#22223B', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
+  chipText: { fontSize: 10, color: '#9CA3AF' },
+  more: { fontSize: 10, color: '#6B7280' },
+});
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
 const ShoeCatalogScreen = ({ navigation }: Props) => {
   const shoes = useAppSelector(state => state.shoes.items);
-  const cartCount = useAppSelector(state =>
-    state.cart.items.reduce((acc, item) => acc + item.qty, 0)
-  );
+  const cartCount = useAppSelector(state => state.cart.items.reduce((acc, i) => acc + i.qty, 0));
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* Header */}
-      <LinearGradient colors={[Colors.background, Colors.surface]} style={styles.header}>
-        <View style={styles.headerTop}>
-          <TouchableOpacity onPress={() => dispatch(setRole(null))} style={styles.headerBtn}>
-            <Text style={styles.headerBtnText}>⬅</Text>
-          </TouchableOpacity>
-          <View>
-            <Text style={styles.headerGreeting}>Good day, Shopper</Text>
-            <Text style={styles.headerTitle}>Explore Kicks</Text>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity onPress={() => navigation.navigate('Orders')} style={styles.headerBtn}>
-              <Text style={styles.headerBtnText}>📦</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('Cart')} style={styles.cartBtn}>
-              <Text style={styles.headerBtnText}>🛒</Text>
-              {cartCount > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{cartCount}</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          </View>
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => dispatch(setRole(null))} style={s.iconBtn}>
+          <Icon name="logout" size={20} color="#F9FAFB" />
+        </TouchableOpacity>
+        <View style={s.headerCenter}>
+          <Text style={s.greeting}>Welcome back</Text>
+          <Text style={s.pageTitle}>Explore Kicks</Text>
         </View>
-      </LinearGradient>
+        <View style={s.headerRight}>
+          <TouchableOpacity onPress={() => navigation.navigate('Orders')} style={s.iconBtn}>
+            <Icon name="receipt-long" size={20} color="#F9FAFB" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('Cart')} style={[s.iconBtn, s.cartBtn]}>
+            <Icon name="shopping-cart" size={20} color="#F9FAFB" />
+            {cartCount > 0 && (
+              <View style={s.badge}>
+                <Text style={s.badgeTxt}>{cartCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
 
-      {/* Catalog Grid */}
+      {/* Grid */}
       <FlatList
         data={shoes}
         numColumns={2}
         keyExtractor={item => item.id}
-        contentContainerStyle={styles.grid}
-        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={s.grid}
+        columnWrapperStyle={s.row}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <ShoeCard
-            item={item}
-            onPress={() => navigation.navigate('ShoeDetail', { shoeId: item.id })}
-          />
+          <ShoeCard item={item} onPress={() => navigation.navigate('ShoeDetail', { shoeId: item.id })} />
         )}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>📭</Text>
-            <Text style={styles.emptyTitle}>No shoes yet</Text>
-            <Text style={styles.emptySubtitle}>Ask an admin to add some shoes!</Text>
+          <View style={s.empty}>
+            <View style={s.emptyIconWrap}>
+              <Icon name="inventory-2" size={48} color="#4B5563" />
+            </View>
+            <Text style={s.emptyTitle}>No shoes yet</Text>
+            <Text style={s.emptySub}>Ask an admin to add some shoes!</Text>
           </View>
         }
       />
@@ -120,60 +134,23 @@ const ShoeCatalogScreen = ({ navigation }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  // Header
-  header: { paddingTop: StatusBar.currentHeight || 44, paddingBottom: Spacing.md, paddingHorizontal: Spacing.lg },
-  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerGreeting: { fontSize: FontSizes.xs, color: Colors.textMuted },
-  headerTitle: { fontSize: FontSizes.xxl, fontWeight: '800', color: Colors.textPrimary },
-  headerActions: { flexDirection: 'row', gap: Spacing.sm },
-  headerBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surfaceElevated,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerBtnText: { fontSize: 18 },
-  cartBtn: { position: 'relative', width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    position: 'absolute', top: -4, right: -4,
-    width: 18, height: 18, borderRadius: 9,
-    backgroundColor: Colors.primary,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  badgeText: { fontSize: 10, color: Colors.white, fontWeight: '700' },
-  // Grid
-  grid: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xl, paddingTop: Spacing.md },
-  columnWrapper: { justifyContent: 'space-between' },
-  // Card
-  cardTouch: { width: CARD_WIDTH, marginBottom: Spacing.md, ...Shadows.card },
-  card: { backgroundColor: Colors.surfaceCard, borderRadius: Radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
-  cardImageContainer: { position: 'relative' },
-  cardImage: { width: '100%', height: 140, resizeMode: 'cover' },
-  cardImagePlaceholder: {
-    width: '100%', height: 140,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  cardEmoji: { fontSize: 52 },
-  priceTag: {
-    position: 'absolute', bottom: 8, right: 8,
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.full,
-    paddingHorizontal: 10, paddingVertical: 4,
-  },
-  priceTagText: { fontSize: FontSizes.xs, fontWeight: '800', color: Colors.white },
-  cardContent: { padding: Spacing.sm },
-  cardBrand: { fontSize: FontSizes.xs, color: Colors.primaryLight, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
-  cardName: { fontSize: FontSizes.md, color: Colors.textPrimary, fontWeight: '600', marginTop: 2 },
-  sizesRow: { flexDirection: 'row', alignItems: 'center', marginTop: Spacing.xs, flexWrap: 'wrap', gap: 4 },
-  sizeChip: { backgroundColor: Colors.surfaceElevated, borderRadius: Radius.sm, paddingHorizontal: 6, paddingVertical: 2 },
-  sizeChipText: { fontSize: 10, color: Colors.textSecondary },
-  moreSizes: { fontSize: 10, color: Colors.textMuted },
-  // Empty state
-  emptyState: { flex: 1, alignItems: 'center', paddingTop: 80 },
-  emptyEmoji: { fontSize: 60 },
-  emptyTitle: { fontSize: FontSizes.lg, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.md },
-  emptySubtitle: { fontSize: FontSizes.md, color: Colors.textSecondary, marginTop: Spacing.xs },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#0F0F1A', borderBottomWidth: 1, borderBottomColor: '#2D2D4E' },
+  headerCenter: { flex: 1, paddingHorizontal: 12 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  greeting: { fontSize: 11, color: '#6B7280', marginBottom: 1 },
+  pageTitle: { fontSize: 20, fontWeight: '800', color: '#F9FAFB' },
+  iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#22223B', alignItems: 'center', justifyContent: 'center' },
+  cartBtn: { position: 'relative' },
+  badge: { position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeTxt: { fontSize: 9, fontWeight: '800', color: '#fff' },
+  grid: { padding: 16, paddingBottom: 40 },
+  row: { justifyContent: 'space-between' },
+  empty: { alignItems: 'center', paddingTop: 80 },
+  emptyIconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: '#1E1E35', alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#F9FAFB', marginTop: 16 },
+  emptySub: { fontSize: 14, color: '#9CA3AF', marginTop: 6, textAlign: 'center' },
 });
 
 export default ShoeCatalogScreen;

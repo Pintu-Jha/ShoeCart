@@ -1,210 +1,138 @@
 import React, { useState } from 'react';
 import {
   View,
+  Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  TextInput as RNTextInput,
-  Text as RNText,
 } from 'react-native';
-import { Text } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from '../../components/Icon';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { addShoe, updateShoe } from '../../store/slices/shoesSlice';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../../navigation/AdminNavigator';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'ShoeForm'>;
-const AVAILABLE_SIZES = [6, 7, 8, 9, 10, 11, 12];
+const SIZES = [6, 7, 8, 9, 10, 11, 12];
 
-const FormField = ({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  keyboardType = 'default',
+// ─── Field ────────────────────────────────────────────────────────────────────
+const Field = ({
+  label, value, onChangeText, placeholder, keyboardType = 'default',
 }: {
-  label: string;
-  value: string;
-  onChangeText: (t: string) => void;
-  placeholder?: string;
-  keyboardType?: any;
+  label: string; value: string; onChangeText: (t: string) => void;
+  placeholder?: string; keyboardType?: any;
 }) => (
-  <View style={fieldStyles.container}>
-    <RNText style={fieldStyles.label}>{label}</RNText>
-    <RNTextInput
+  <View style={f.wrap}>
+    <Text style={f.label}>{label}</Text>
+    <TextInput
       value={value}
       onChangeText={onChangeText}
-      placeholder={placeholder || label}
-      placeholderTextColor={Colors.textMuted}
+      placeholder={placeholder}
+      placeholderTextColor="#4B5563"
       keyboardType={keyboardType}
-      style={fieldStyles.input}
+      style={f.input}
+      returnKeyType="next"
     />
   </View>
 );
 
-const fieldStyles = StyleSheet.create({
-  container: { marginBottom: Spacing.md },
-  label: {
-    fontSize: FontSizes.sm,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 6,
-  },
-  input: {
-    backgroundColor: Colors.surfaceCard,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 14,
-    color: Colors.textPrimary,
-    fontSize: FontSizes.md,
-  },
+const f = StyleSheet.create({
+  wrap: { marginBottom: 16 },
+  label: { fontSize: 11, fontWeight: '800', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
+  input: { backgroundColor: '#1E1E35', borderWidth: 1.5, borderColor: '#2D2D4E', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, color: '#F9FAFB', fontSize: 15 },
 });
 
+// ─── Screen ───────────────────────────────────────────────────────────────────
 const ShoeFormScreen = ({ route, navigation }: Props) => {
   const { shoeId } = route.params;
-  const existingShoe = useAppSelector(state =>
-    state.shoes.items.find(s => s.id === shoeId)
-  );
+  const existing = useAppSelector(state => state.shoes.items.find(s => s.id === shoeId));
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
 
-  const [brand, setBrand] = useState(existingShoe?.brand || '');
-  const [name, setName] = useState(existingShoe?.name || '');
-  const [price, setPrice] = useState(existingShoe?.price.toString() || '');
-  const [sizes, setSizes] = useState<number[]>(existingShoe?.sizes || []);
-  const [imageUri, setImageUri] = useState(existingShoe?.imageUri || '');
+  const [brand, setBrand] = useState(existing?.brand ?? '');
+  const [name, setName] = useState(existing?.name ?? '');
+  const [price, setPrice] = useState(existing?.price.toString() ?? '');
+  const [sizes, setSizes] = useState<number[]>(existing?.sizes ?? []);
+  const [imageUri, setImageUri] = useState(existing?.imageUri ?? '');
 
-  const toggleSize = (size: number) => {
-    setSizes(prev =>
-      prev.includes(size)
-        ? prev.filter(s => s !== size)
-        : [...prev, size].sort((a, b) => a - b)
-    );
-  };
+  const toggle = (size: number) =>
+    setSizes(prev => prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size].sort((a, b) => a - b));
 
   const pickImage = async () => {
-    const result = await launchImageLibrary({ mediaType: 'photo' });
-    if (result.assets?.[0]?.uri) {
-      setImageUri(result.assets[0].uri);
-    }
+    const res = await launchImageLibrary({ mediaType: 'photo' });
+    if (res.assets?.[0]?.uri) setImageUri(res.assets[0].uri);
   };
 
-  const isValid = brand.trim() && name.trim() && price.trim() && sizes.length > 0;
+  const valid = brand.trim() && name.trim() && price.trim() && sizes.length > 0;
 
-  const handleSave = () => {
-    if (!isValid) return;
-    const shoeData = {
-      id: existingShoe ? existingShoe.id : Date.now().toString(),
-      brand: brand.trim(),
-      name: name.trim(),
-      price: parseFloat(price),
-      sizes,
-      imageUri,
-    };
-    if (existingShoe) {
-      dispatch(updateShoe(shoeData));
-    } else {
-      dispatch(addShoe(shoeData));
-    }
+  const save = () => {
+    if (!valid) return;
+    const data = { id: existing?.id ?? Date.now().toString(), brand: brand.trim(), name: name.trim(), price: parseFloat(price), sizes, imageUri };
+    dispatch(existing ? updateShoe(data) : addShoe(data));
     navigation.goBack();
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* Header */}
-      <LinearGradient colors={[Colors.background, Colors.surface]} style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backBtnText}>←</Text>
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
+          <Icon name="arrow-back" size={22} color="#F9FAFB" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{existingShoe ? 'Edit Shoe' : 'Add Shoe'}</Text>
-      </LinearGradient>
+        <Text style={s.headerTitle}>{existing ? 'Edit Shoe' : 'Add New Shoe'}</Text>
+      </View>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={styles.form}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Form fields */}
-          <FormField label="Brand" value={brand} onChangeText={setBrand} placeholder="e.g. Nike" />
-          <FormField label="Model Name" value={name} onChangeText={setName} placeholder="e.g. Air Max 270" />
-          <FormField label="Price (USD)" value={price} onChangeText={setPrice} placeholder="e.g. 150" keyboardType="numeric" />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={[s.form, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <Field label="Brand" value={brand} onChangeText={setBrand} placeholder="e.g. Nike" />
+          <Field label="Model Name" value={name} onChangeText={setName} placeholder="e.g. Air Max 270" />
+          <Field label="Price (USD)" value={price} onChangeText={setPrice} placeholder="e.g. 150" keyboardType="decimal-pad" />
 
-          {/* Size selector */}
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Available Sizes</Text>
-            <View style={styles.sizesGrid}>
-              {AVAILABLE_SIZES.map(size => {
-                const selected = sizes.includes(size);
+          {/* Sizes */}
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Available Sizes</Text>
+            <View style={s.sizesGrid}>
+              {SIZES.map(size => {
+                const active = sizes.includes(size);
                 return (
-                  <TouchableOpacity
-                    key={size}
-                    onPress={() => toggleSize(size)}
-                    activeOpacity={0.7}
-                  >
-                    {selected ? (
-                      <LinearGradient
-                        colors={[Colors.primary, Colors.primaryDark]}
-                        style={styles.sizeChipSelected}
-                      >
-                        <Text style={styles.sizeTextSelected}>{size}</Text>
-                      </LinearGradient>
-                    ) : (
-                      <View style={styles.sizeChip}>
-                        <Text style={styles.sizeText}>{size}</Text>
-                      </View>
-                    )}
+                  <TouchableOpacity key={size} onPress={() => toggle(size)} activeOpacity={0.75}>
+                    <View style={[s.sizeBox, active && s.sizeBoxActive]}>
+                      <Text style={[s.sizeTxt, active && s.sizeTxtActive]}>{size}</Text>
+                    </View>
                   </TouchableOpacity>
                 );
               })}
             </View>
-            {sizes.length === 0 && (
-              <Text style={styles.sizeWarning}>⚠ Select at least one size</Text>
-            )}
+            {sizes.length === 0 && <Text style={s.sizeWarn}>Select at least one size</Text>}
           </View>
 
           {/* Image picker */}
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Shoe Image</Text>
-            <TouchableOpacity onPress={pickImage} activeOpacity={0.8} style={styles.imagePicker}>
-              <Text style={styles.imagePickerIcon}>{imageUri ? '🖼' : '📸'}</Text>
-              <Text style={styles.imagePickerText}>
+          <View style={s.section}>
+            <Text style={s.sectionLabel}>Shoe Image</Text>
+            <TouchableOpacity onPress={pickImage} activeOpacity={0.8} style={s.imagePicker}>
+              <View style={s.imagePickerIcon}>
+                <Icon name={imageUri ? 'image' : 'add-photo-alternate'} size={24} color="#A78BFA" />
+              </View>
+              <Text style={s.imagePickerTxt}>
                 {imageUri ? 'Image selected — tap to change' : 'Tap to pick from gallery'}
               </Text>
+              <Icon name="chevron-right" size={20} color="#4B5563" />
             </TouchableOpacity>
           </View>
 
-          {/* Save button */}
-          <TouchableOpacity
-            onPress={handleSave}
-            disabled={!isValid}
-            activeOpacity={0.85}
-            style={styles.saveWrapper}
-          >
-            <LinearGradient
-              colors={isValid ? [Colors.primary, Colors.primaryDark] : [Colors.surfaceElevated, Colors.surfaceElevated]}
-              style={styles.saveBtn}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-            >
-              <Text style={[styles.saveBtnText, !isValid && styles.saveBtnDisabledText]}>
-                {existingShoe ? 'Save Changes' : 'Add to Inventory'}
-              </Text>
-            </LinearGradient>
+          {/* Save */}
+          <TouchableOpacity onPress={save} disabled={!valid} activeOpacity={0.85} style={[s.saveBtn, !valid && s.saveBtnDisabled]}>
+            <Text style={[s.saveTxt, !valid && s.saveTxtDisabled]}>
+              {existing ? 'Save Changes' : 'Add to Inventory'}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -212,66 +140,27 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    paddingTop: StatusBar.currentHeight || 44,
-    paddingBottom: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surfaceElevated,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backBtnText: { fontSize: 20, color: Colors.textPrimary, fontWeight: '700' },
-  headerTitle: { fontSize: FontSizes.xl, fontWeight: '800', color: Colors.textPrimary },
-  // Form
-  form: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
-  section: { marginBottom: Spacing.md },
-  sectionLabel: {
-    fontSize: FontSizes.sm, fontWeight: '700',
-    color: Colors.textSecondary, textTransform: 'uppercase',
-    letterSpacing: 0.8, marginBottom: Spacing.sm,
-  },
-  // Sizes
-  sizesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  sizeChip: {
-    width: 54, height: 54, borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceCard,
-    borderWidth: 1.5, borderColor: Colors.border,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  sizeChipSelected: {
-    width: 54, height: 54, borderRadius: Radius.md,
-    alignItems: 'center', justifyContent: 'center',
-    ...Shadows.glow,
-  },
-  sizeText: { fontSize: FontSizes.md, fontWeight: '600', color: Colors.textSecondary },
-  sizeTextSelected: { fontSize: FontSizes.md, fontWeight: '700', color: Colors.white },
-  sizeWarning: { fontSize: FontSizes.xs, color: Colors.error, marginTop: Spacing.xs },
-  // Image picker
-  imagePicker: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceCard,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderStyle: 'dashed',
-    borderRadius: Radius.md,
-    padding: Spacing.md,
-    gap: Spacing.md,
-  },
-  imagePickerIcon: { fontSize: 28 },
-  imagePickerText: { fontSize: FontSizes.md, color: Colors.textSecondary, flex: 1 },
-  // Save
-  saveWrapper: { marginTop: Spacing.lg, ...Shadows.glow },
-  saveBtn: { borderRadius: Radius.lg, paddingVertical: 18, alignItems: 'center' },
-  saveBtnText: { fontSize: FontSizes.lg, fontWeight: '700', color: Colors.white },
-  saveBtnDisabledText: { color: Colors.textMuted },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#2D2D4E', backgroundColor: '#0F0F1A' },
+  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#22223B', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  headerTitle: { fontSize: 20, fontWeight: '800', color: '#F9FAFB' },
+  form: { padding: 16 },
+  section: { marginBottom: 20 },
+  sectionLabel: { fontSize: 11, fontWeight: '800', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 },
+  sizesGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  sizeBox: { width: 52, height: 52, borderRadius: 12, borderWidth: 1.5, borderColor: '#2D2D4E', backgroundColor: '#1E1E35', alignItems: 'center', justifyContent: 'center', marginRight: 10, marginBottom: 10 },
+  sizeBoxActive: { backgroundColor: '#7C3AED', borderColor: '#7C3AED', shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.45, shadowRadius: 10, elevation: 8 },
+  sizeTxt: { fontSize: 14, fontWeight: '600', color: '#6B7280' },
+  sizeTxtActive: { color: '#fff', fontWeight: '800' },
+  sizeWarn: { fontSize: 12, color: '#EF4444', marginTop: 4 },
+  imagePicker: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E1E35', borderWidth: 1.5, borderColor: '#2D2D4E', borderRadius: 12, padding: 14 },
+  imagePickerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(124,58,237,0.15)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  imagePickerTxt: { fontSize: 14, color: '#6B7280', flex: 1 },
+  saveBtn: { backgroundColor: '#7C3AED', borderRadius: 16, paddingVertical: 18, alignItems: 'center', marginTop: 8, shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 12, elevation: 10 },
+  saveBtnDisabled: { backgroundColor: '#22223B', shadowOpacity: 0, elevation: 0 },
+  saveTxt: { fontSize: 16, fontWeight: '700', color: '#fff' },
+  saveTxtDisabled: { color: '#4B5563' },
 });
 
 export default ShoeFormScreen;

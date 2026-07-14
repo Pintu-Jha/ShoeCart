@@ -1,203 +1,111 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   StatusBar,
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from '../../components/Icon';
 import { useAppDispatch } from '../../store/hooks';
 import { setRole } from '../../store/slices/authSlice';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
-const { width, height } = Dimensions.get('window');
+const { height } = Dimensions.get('window');
 
 const RoleSelectScreen = () => {
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
 
   return (
-    <LinearGradient
-      colors={[Colors.background, '#12122A', '#1A0A2E']}
-      style={styles.gradient}
-    >
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <View style={s.blobTR} />
+      <View style={s.blobBL} />
 
-      {/* Decorative blobs */}
-      <View style={styles.blobTopRight} />
-      <View style={styles.blobBottomLeft} />
+      <View style={[s.inner, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 32 }]}>
 
-      <View style={styles.container}>
-        {/* Hero area */}
-        <View style={styles.heroSection}>
-          <LinearGradient
-            colors={[Colors.primaryDark, Colors.primary]}
-            style={styles.logoCircle}
-          >
-            <Text style={styles.logoEmoji}>👟</Text>
+        {/* ── Logo ── */}
+        <View style={s.logoSection}>
+          <LinearGradient colors={['#7C3AED', '#5B21B6']} style={s.logoCircle}>
+            <Icon name="storefront" size={40} color="#fff" />
           </LinearGradient>
-          <Text style={styles.brand}>ShoeCart</Text>
-          <Text style={styles.tagline}>Your premium sneaker destination</Text>
+          <Text style={s.brand}>ShoeCart</Text>
+          <Text style={s.tagline}>Your premium sneaker destination</Text>
         </View>
 
-        {/* Role cards */}
-        <View style={styles.cardsSection}>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => dispatch(setRole('Admin'))}
-            style={styles.roleCardWrapper}
-          >
-            <LinearGradient
-              colors={[Colors.primary, Colors.primaryDark]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.roleCard}
-            >
-              <View style={styles.roleIconWrap}>
-                <Text style={styles.roleIcon}>🛠</Text>
+        {/* ── Role Cards ── */}
+        <View style={s.cards}>
+
+          {/* Admin */}
+          <TouchableOpacity activeOpacity={0.85} onPress={() => dispatch(setRole('Admin'))} style={s.cardShadow}>
+            <LinearGradient colors={['#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.cardFill}>
+              <View style={s.cardIconWrap}>
+                <Icon name="admin-panel-settings" size={26} color="#fff" />
               </View>
-              <Text style={styles.roleTitle}>Admin</Text>
-              <Text style={styles.roleDesc}>Manage inventory, add & edit shoes</Text>
-              <View style={styles.roleArrow}>
-                <Text style={styles.roleArrowText}>→</Text>
+              <View style={s.cardBody}>
+                <Text style={s.cardTitle}>Admin</Text>
+                <Text style={s.cardDesc}>Manage inventory, add & edit shoes</Text>
+              </View>
+              <View style={s.arrowCircle}>
+                <Icon name="arrow-forward" size={20} color="#fff" />
               </View>
             </LinearGradient>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => dispatch(setRole('User'))}
-            style={styles.roleCardWrapper}
-          >
-            <View style={styles.roleCardOutlined}>
-              <View style={[styles.roleIconWrap, styles.roleIconWrapAccent]}>
-                <Text style={styles.roleIcon}>🛍</Text>
+          {/* Shopper */}
+          <TouchableOpacity activeOpacity={0.85} onPress={() => dispatch(setRole('User'))} style={[s.cardShadow, { marginTop: 14 }]}>
+            <View style={s.cardOutlined}>
+              <View style={[s.cardIconWrap, { backgroundColor: 'rgba(124,58,237,0.2)' }]}>
+                <Icon name="shopping-bag" size={26} color="#A78BFA" />
               </View>
-              <Text style={styles.roleTitle}>Shopper</Text>
-              <Text style={styles.roleDesc}>Browse catalog, cart & place orders</Text>
-              <View style={styles.roleArrow}>
-                <Text style={[styles.roleArrowText, { color: Colors.primaryLight }]}>→</Text>
+              <View style={s.cardBody}>
+                <Text style={[s.cardTitle, { color: '#F9FAFB' }]}>Shopper</Text>
+                <Text style={[s.cardDesc, { color: '#6B7280' }]}>Browse catalog, cart & place orders</Text>
+              </View>
+              <View style={[s.arrowCircle, { backgroundColor: 'rgba(124,58,237,0.2)' }]}>
+                <Icon name="arrow-forward" size={20} color="#A78BFA" />
               </View>
             </View>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.footnote}>⚠ Auth is mocked for this demo</Text>
+        <Text style={s.footnote}>Auth is mocked for this demo</Text>
       </View>
-    </LinearGradient>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  gradient: { flex: 1 },
-  container: {
-    flex: 1,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: height * 0.1,
-    paddingBottom: Spacing.xl,
-    justifyContent: 'space-between',
-  },
-  // Decorative
-  blobTopRight: {
-    position: 'absolute',
-    top: -80,
-    right: -80,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: Colors.primary,
-    opacity: 0.12,
-  },
-  blobBottomLeft: {
-    position: 'absolute',
-    bottom: -100,
-    left: -80,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: Colors.primaryLight,
-    opacity: 0.08,
-  },
-  // Hero
-  heroSection: { alignItems: 'center', marginBottom: Spacing.xl },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  inner: { flex: 1, paddingHorizontal: 24, justifyContent: 'space-between' },
+  blobTR: { position: 'absolute', top: -80, right: -80, width: 240, height: 240, borderRadius: 120, backgroundColor: '#7C3AED', opacity: 0.12 },
+  blobBL: { position: 'absolute', bottom: -100, left: -80, width: 280, height: 280, borderRadius: 140, backgroundColor: '#A78BFA', opacity: 0.08 },
+
+  // Logo
+  logoSection: { alignItems: 'center' },
   logoCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.md,
-    ...Shadows.glow,
+    width: 88, height: 88, borderRadius: 44,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
+    shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 16, elevation: 12,
   },
-  logoEmoji: { fontSize: 42 },
-  brand: {
-    fontSize: FontSizes.xxxl,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: FontSizes.md,
-    color: Colors.textSecondary,
-    marginTop: Spacing.xs,
-    letterSpacing: 0.2,
-  },
-  // Role cards
-  cardsSection: { flex: 1, justifyContent: 'center', gap: Spacing.md },
-  roleCardWrapper: { ...Shadows.card },
-  roleCard: {
-    borderRadius: Radius.lg,
-    padding: Spacing.lg,
-  },
-  roleCardOutlined: {
-    borderRadius: Radius.lg,
-    padding: Spacing.lg,
-    backgroundColor: Colors.surfaceCard,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  roleIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.sm,
-  },
-  roleIconWrapAccent: { backgroundColor: 'rgba(124,58,237,0.2)' },
-  roleIcon: { fontSize: 26 },
-  roleTitle: {
-    fontSize: FontSizes.xl,
-    fontWeight: '700',
-    color: Colors.white,
-    marginBottom: 4,
-  },
-  roleDesc: {
-    fontSize: FontSizes.sm,
-    color: 'rgba(255,255,255,0.7)',
-    lineHeight: 20,
-  },
-  roleArrow: {
-    position: 'absolute',
-    right: Spacing.lg,
-    top: Spacing.lg,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roleArrowText: { fontSize: 20, color: Colors.white, fontWeight: '700' },
-  // Footnote
-  footnote: {
-    textAlign: 'center',
-    fontSize: FontSizes.xs,
-    color: Colors.textMuted,
-    marginTop: Spacing.md,
-  },
+  brand: { fontSize: 34, fontWeight: '800', color: '#F9FAFB', letterSpacing: -0.5 },
+  tagline: { fontSize: 14, color: '#6B7280', marginTop: 6 },
+
+  // Cards
+  cards: { flex: 1, justifyContent: 'center' },
+  cardShadow: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 16, elevation: 10 },
+  cardFill: { borderRadius: 20, padding: 20, flexDirection: 'row', alignItems: 'center' },
+  cardOutlined: { borderRadius: 20, padding: 20, flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E1E35', borderWidth: 1, borderColor: '#2D2D4E' },
+  cardIconWrap: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginRight: 14, flexShrink: 0 },
+  cardBody: { flex: 1 },
+  cardTitle: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 3 },
+  cardDesc: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 18 },
+  arrowCircle: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginLeft: 8, flexShrink: 0 },
+
+  footnote: { textAlign: 'center', fontSize: 11, color: '#4B5563' },
 });
 
 export default RoleSelectScreen;

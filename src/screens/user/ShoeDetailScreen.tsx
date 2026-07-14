@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   ScrollView,
   Image,
@@ -8,13 +9,13 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from '../../components/Icon';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { addToCart } from '../../store/slices/cartSlice';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UserStackParamList } from '../../navigation/UserNavigator';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
 type Props = NativeStackScreenProps<UserStackParamList, 'ShoeDetail'>;
 const { width, height } = Dimensions.get('window');
@@ -25,215 +26,126 @@ const ShoeDetailScreen = ({ route, navigation }: Props) => {
   const dispatch = useAppDispatch();
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [added, setAdded] = useState(false);
+  const insets = useSafeAreaInsets();
 
   if (!shoe) {
     return (
-      <View style={styles.notFound}>
-        <Text style={styles.notFoundText}>Shoe not found 😕</Text>
+      <View style={s.center}>
+        <Icon name="error-outline" size={48} color="#4B5563" />
+        <Text style={s.notFound}>Shoe not found</Text>
       </View>
     );
   }
 
   const handleAddToCart = () => {
-    if (selectedSize) {
-      dispatch(addToCart({ shoeId: shoe.id, size: selectedSize, qty: 1 }));
-      setAdded(true);
-      setTimeout(() => {
-        navigation.navigate('Cart');
-      }, 600);
-    }
+    if (!selectedSize || added) return;
+    dispatch(addToCart({ shoeId: shoe.id, size: selectedSize, qty: 1 }));
+    setAdded(true);
+    setTimeout(() => navigation.navigate('Cart'), 700);
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      {/* Back button overlay */}
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <View style={styles.backBtnInner}>
-          <Text style={styles.backBtnText}>←</Text>
-        </View>
+      {/* Back button */}
+      <TouchableOpacity style={[s.backBtn, { top: insets.top + 8 }]} onPress={() => navigation.goBack()} activeOpacity={0.8}>
+        <Icon name="arrow-back" size={22} color="#fff" />
       </TouchableOpacity>
 
-      <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
-        {/* Hero image area */}
-        <View style={styles.heroContainer}>
+      <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+        {/* Hero */}
+        <View style={[s.hero, { height: height * 0.42 }]}>
           {shoe.imageUri ? (
-            <Image source={{ uri: shoe.imageUri }} style={styles.heroImage} />
+            <Image source={{ uri: shoe.imageUri }} style={s.heroImg} />
           ) : (
-            <LinearGradient
-              colors={[Colors.surfaceElevated, Colors.surface, Colors.background]}
-              style={styles.heroPlaceholder}
-            >
-              <Text style={styles.heroEmoji}>👟</Text>
+            <LinearGradient colors={['#22223B', '#12122A']} style={s.heroPlaceholder}>
+              <Icon name="directions-run" size={100} color="#2D2D4E" />
             </LinearGradient>
           )}
-          {/* Gradient overlay fading to background */}
-          <LinearGradient
-            colors={['transparent', Colors.background]}
-            style={styles.heroGradient}
-          />
+          <LinearGradient colors={['transparent', '#0F0F1A']} style={s.heroFade} />
         </View>
 
         {/* Content */}
-        <View style={styles.contentSheet}>
-          {/* Brand + Name */}
-          <Text style={styles.brand}>{shoe.brand}</Text>
-          <Text style={styles.name}>{shoe.name}</Text>
+        <View style={s.sheet}>
+          <Text style={s.brand}>{shoe.brand}</Text>
+          <Text style={s.name}>{shoe.name}</Text>
 
-          {/* Price pill */}
-          <View style={styles.priceRow}>
-            <LinearGradient
-              colors={[Colors.primary, Colors.primaryDark]}
-              style={styles.pricePill}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-            >
-              <Text style={styles.priceText}>${shoe.price}</Text>
-            </LinearGradient>
+          <View style={s.priceRow}>
+            <View style={s.pricePill}>
+              <Text style={s.priceText}>${shoe.price}</Text>
+            </View>
           </View>
 
-          {/* Divider */}
-          <View style={styles.divider} />
+          <View style={s.divider} />
+          <Text style={s.sectionLabel}>SELECT SIZE</Text>
 
-          {/* Size selector */}
-          <Text style={styles.sectionLabel}>Choose Your Size</Text>
-          <View style={styles.sizesGrid}>
+          <View style={s.sizesWrap}>
             {shoe.sizes.map(size => {
-              const isSelected = selectedSize === size;
+              const active = selectedSize === size;
               return (
-                <TouchableOpacity
-                  key={size}
-                  onPress={() => setSelectedSize(size)}
-                  activeOpacity={0.7}
-                  style={styles.sizeWrapper}
-                >
-                  {isSelected ? (
-                    <LinearGradient
-                      colors={[Colors.primary, Colors.primaryDark]}
-                      style={styles.sizeChipSelected}
-                    >
-                      <Text style={styles.sizeTextSelected}>{size}</Text>
-                    </LinearGradient>
-                  ) : (
-                    <View style={styles.sizeChip}>
-                      <Text style={styles.sizeText}>{size}</Text>
-                    </View>
-                  )}
+                <TouchableOpacity key={size} onPress={() => setSelectedSize(size)} activeOpacity={0.75}>
+                  <View style={[s.sizeBox, active && s.sizeBoxActive]}>
+                    <Text style={[s.sizeTxt, active && s.sizeTxtActive]}>{size}</Text>
+                  </View>
                 </TouchableOpacity>
               );
             })}
           </View>
 
           {/* CTA */}
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleAddToCart}
-            disabled={!selectedSize || added}
-            style={styles.ctaWrapper}
-          >
-            <LinearGradient
-              colors={!selectedSize ? [Colors.surfaceElevated, Colors.surfaceElevated] : [Colors.primary, Colors.primaryDark]}
-              style={styles.cta}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-            >
-              <Text style={[styles.ctaText, !selectedSize && styles.ctaTextDisabled]}>
-                {added ? '✓ Added to Cart!' : !selectedSize ? 'Select a Size First' : '🛒  Add to Cart'}
-              </Text>
-            </LinearGradient>
+          <TouchableOpacity onPress={handleAddToCart} disabled={!selectedSize || added} activeOpacity={0.85} style={{ marginTop: 28 }}>
+            <View style={[s.cta, (!selectedSize || added) && s.ctaDisabled]}>
+              {added ? (
+                <View style={s.ctaRow}>
+                  <Icon name="check-circle" size={20} color="#fff" />
+                  <Text style={s.ctaTxt}>  Added to Cart!</Text>
+                </View>
+              ) : !selectedSize ? (
+                <Text style={s.ctaTxtDisabled}>Select a Size First</Text>
+              ) : (
+                <View style={s.ctaRow}>
+                  <Icon name="add-shopping-cart" size={20} color="#fff" />
+                  <Text style={s.ctaTxt}>  Add to Cart</Text>
+                </View>
+              )}
+            </View>
           </TouchableOpacity>
+
+          <View style={{ height: insets.bottom + 16 }} />
         </View>
       </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  notFound: { flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center' },
-  notFoundText: { color: Colors.textSecondary, fontSize: FontSizes.lg },
-  // Back button
-  backBtn: { position: 'absolute', top: (StatusBar.currentHeight || 44) + 8, left: Spacing.lg, zIndex: 10 },
-  backBtnInner: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backBtnText: { fontSize: FontSizes.xl, color: Colors.white, fontWeight: '700' },
-  // Hero
-  heroContainer: { width, height: height * 0.45 },
-  heroImage: { width: '100%', height: '100%', resizeMode: 'cover' },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  center: { flex: 1, backgroundColor: '#0F0F1A', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  notFound: { fontSize: 16, color: '#9CA3AF' },
+  backBtn: { position: 'absolute', left: 16, zIndex: 20, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+  hero: { width, backgroundColor: '#12122A' },
+  heroImg: { width: '100%', height: '100%', resizeMode: 'cover' },
   heroPlaceholder: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  heroEmoji: { fontSize: 110 },
-  heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 100 },
-  // Content sheet
-  contentSheet: {
-    backgroundColor: Colors.background,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    marginTop: -Radius.xl,
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xxl,
-  },
-  brand: {
-    fontSize: FontSizes.sm,
-    fontWeight: '800',
-    color: Colors.primaryLight,
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
-    marginBottom: 4,
-  },
-  name: {
-    fontSize: FontSizes.xxl,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    letterSpacing: -0.5,
-    lineHeight: 34,
-  },
-  priceRow: { marginTop: Spacing.md },
-  pricePill: {
-    alignSelf: 'flex-start',
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    ...Shadows.glow,
-  },
-  priceText: { fontSize: FontSizes.xl, fontWeight: '800', color: Colors.white },
-  divider: { height: 1, backgroundColor: Colors.border, marginVertical: Spacing.lg },
-  sectionLabel: {
-    fontSize: FontSizes.sm,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: Spacing.md,
-  },
-  // Size selector
-  sizesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.xl },
-  sizeWrapper: {},
-  sizeChip: {
-    width: 56, height: 56, borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceCard,
-    borderWidth: 1.5, borderColor: Colors.border,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  sizeChipSelected: {
-    width: 56, height: 56, borderRadius: Radius.md,
-    alignItems: 'center', justifyContent: 'center',
-    ...Shadows.glow,
-  },
-  sizeText: { fontSize: FontSizes.md, fontWeight: '600', color: Colors.textSecondary },
-  sizeTextSelected: { fontSize: FontSizes.md, fontWeight: '700', color: Colors.white },
-  // CTA
-  ctaWrapper: { ...Shadows.glow },
-  cta: {
-    borderRadius: Radius.lg,
-    paddingVertical: 18,
-    alignItems: 'center',
-  },
-  ctaText: { fontSize: FontSizes.lg, fontWeight: '700', color: Colors.white },
-  ctaTextDisabled: { color: Colors.textMuted },
+  heroFade: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 },
+  sheet: { backgroundColor: '#0F0F1A', borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, paddingHorizontal: 20, paddingTop: 24 },
+  brand: { fontSize: 11, fontWeight: '800', color: '#A78BFA', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 4 },
+  name: { fontSize: 26, fontWeight: '800', color: '#F9FAFB', lineHeight: 32, letterSpacing: -0.3 },
+  priceRow: { marginTop: 14 },
+  pricePill: { alignSelf: 'flex-start', backgroundColor: '#7C3AED', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
+  priceText: { fontSize: 20, fontWeight: '800', color: '#fff' },
+  divider: { height: 1, backgroundColor: '#2D2D4E', marginVertical: 20 },
+  sectionLabel: { fontSize: 11, fontWeight: '800', color: '#6B7280', letterSpacing: 1.5, marginBottom: 14 },
+  sizesWrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  sizeBox: { width: 54, height: 54, borderRadius: 12, borderWidth: 1.5, borderColor: '#2D2D4E', backgroundColor: '#1E1E35', alignItems: 'center', justifyContent: 'center', marginRight: 10, marginBottom: 10 },
+  sizeBoxActive: { backgroundColor: '#7C3AED', borderColor: '#7C3AED', shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 10, elevation: 8 },
+  sizeTxt: { fontSize: 15, fontWeight: '600', color: '#9CA3AF' },
+  sizeTxtActive: { color: '#fff', fontWeight: '800' },
+  cta: { backgroundColor: '#7C3AED', borderRadius: 16, paddingVertical: 18, alignItems: 'center', shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 14, elevation: 10 },
+  ctaDisabled: { backgroundColor: '#22223B', shadowOpacity: 0, elevation: 0 },
+  ctaRow: { flexDirection: 'row', alignItems: 'center' },
+  ctaTxt: { fontSize: 17, fontWeight: '700', color: '#fff' },
+  ctaTxtDisabled: { fontSize: 17, fontWeight: '600', color: '#6B7280' },
 });
 
 export default ShoeDetailScreen;

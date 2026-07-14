@@ -1,64 +1,72 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
   StatusBar,
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from '../../components/Icon';
 import { useAppSelector, useAppDispatch } from '../../store/hooks';
 import { deleteShoe } from '../../store/slices/shoesSlice';
 import { setRole } from '../../store/slices/authSlice';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AdminStackParamList } from '../../navigation/AdminNavigator';
 import { Shoe } from '../../types';
-import { Colors, Spacing, Radius, FontSizes, Shadows } from '../../utils/theme';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'ShoeList'>;
 
-interface ShoeRowProps {
-  shoe: Shoe;
-  onEdit: () => void;
-  onDelete: () => void;
-}
-
-const ShoeRow = ({ shoe, onEdit, onDelete }: ShoeRowProps) => (
-  <View style={styles.shoeRow}>
-    <View style={styles.shoeRowLeft}>
-      <LinearGradient
-        colors={[Colors.surfaceElevated, Colors.surface]}
-        style={styles.shoeRowThumb}
-      >
-        <Text style={styles.shoeRowEmoji}>👟</Text>
-      </LinearGradient>
-      <View style={styles.shoeRowInfo}>
-        <Text style={styles.shoeRowBrand}>{shoe.brand}</Text>
-        <Text style={styles.shoeRowName}>{shoe.name}</Text>
-        <View style={styles.shoeRowMetaRow}>
-          <View style={styles.pricePill}>
-            <Text style={styles.pricePillText}>${shoe.price}</Text>
-          </View>
-          <Text style={styles.sizesText}>{shoe.sizes.length} sizes</Text>
+// ─── Shoe Row ─────────────────────────────────────────────────────────────────
+const ShoeRow = ({ shoe, onEdit, onDelete }: { shoe: Shoe; onEdit: () => void; onDelete: () => void }) => (
+  <View style={r.row}>
+    <View style={r.thumb}>
+      <Icon name="directions-run" size={28} color="#4B5563" />
+    </View>
+    <View style={r.info}>
+      <Text style={r.brand}>{shoe.brand.toUpperCase()}</Text>
+      <Text style={r.name}>{shoe.name}</Text>
+      <View style={r.metaRow}>
+        <View style={r.pricePill}>
+          <Text style={r.priceTxt}>${shoe.price}</Text>
         </View>
+        <Text style={r.sizeCount}>{shoe.sizes.length} sizes</Text>
       </View>
     </View>
-    <View style={styles.shoeRowActions}>
-      <TouchableOpacity onPress={onEdit} style={styles.editBtn}>
-        <Text style={styles.editBtnText}>✏️</Text>
+    <View style={r.actions}>
+      <TouchableOpacity onPress={onEdit} style={r.editBtn}>
+        <Icon name="edit" size={17} color="#A78BFA" />
       </TouchableOpacity>
-      <TouchableOpacity onPress={onDelete} style={styles.deleteBtn}>
-        <Text style={styles.deleteBtnText}>🗑</Text>
+      <TouchableOpacity onPress={onDelete} style={r.delBtn}>
+        <Icon name="delete" size={17} color="#EF4444" />
       </TouchableOpacity>
     </View>
   </View>
 );
 
+const r = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E1E35', borderRadius: 16, borderWidth: 1, borderColor: '#2D2D4E', padding: 12, marginBottom: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 },
+  thumb: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#22223B', alignItems: 'center', justifyContent: 'center', marginRight: 12, flexShrink: 0 },
+  info: { flex: 1 },
+  brand: { fontSize: 10, fontWeight: '800', color: '#A78BFA', letterSpacing: 1, marginBottom: 2 },
+  name: { fontSize: 14, fontWeight: '600', color: '#F9FAFB' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
+  pricePill: { backgroundColor: '#7C3AED', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3, marginRight: 8 },
+  priceTxt: { fontSize: 11, fontWeight: '800', color: '#fff' },
+  sizeCount: { fontSize: 11, color: '#6B7280' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  editBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(124,58,237,0.15)', alignItems: 'center', justifyContent: 'center' },
+  delBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(239,68,68,0.15)', alignItems: 'center', justifyContent: 'center' },
+});
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
 const ShoeListScreen = ({ navigation }: Props) => {
   const shoes = useAppSelector(state => state.shoes.items);
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
 
   const confirmDelete = (id: string, name: string) => {
     Alert.alert('Delete Shoe', `Remove "${name}" from inventory?`, [
@@ -68,45 +76,37 @@ const ShoeListScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+    <View style={s.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* Header */}
-      <LinearGradient colors={[Colors.background, Colors.surface]} style={styles.header}>
-        <View style={styles.headerTop}>
-          <TouchableOpacity onPress={() => dispatch(setRole(null))} style={styles.headerBtn}>
-            <Text style={styles.headerBtnText}>⬅</Text>
-          </TouchableOpacity>
-          <View>
-            <Text style={styles.headerLabel}>Admin Panel</Text>
-            <Text style={styles.headerTitle}>Inventory</Text>
-          </View>
-          <View style={styles.countBadge}>
-            <Text style={styles.countBadgeText}>{shoes.length}</Text>
-          </View>
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => dispatch(setRole(null))} style={s.iconBtn}>
+          <Icon name="logout" size={20} color="#F9FAFB" />
+        </TouchableOpacity>
+        <View style={s.headerText}>
+          <Text style={s.headerLabel}>Admin Panel</Text>
+          <Text style={s.headerTitle}>Inventory</Text>
         </View>
+        <View style={s.countBadge}>
+          <Text style={s.countTxt}>{shoes.length}</Text>
+        </View>
+      </View>
 
-        {/* Add button */}
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ShoeForm', {})}
-          activeOpacity={0.85}
-          style={styles.addBtnWrapper}
-        >
-          <LinearGradient
-            colors={[Colors.primary, Colors.primaryDark]}
-            style={styles.addBtn}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-          >
-            <Text style={styles.addBtnText}>+ Add New Shoe</Text>
+      {/* Add button */}
+      <View style={s.addWrap}>
+        <TouchableOpacity onPress={() => navigation.navigate('ShoeForm', {})} activeOpacity={0.85} style={s.addShadow}>
+          <LinearGradient colors={['#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.addBtn}>
+            <Icon name="add" size={20} color="#fff" />
+            <Text style={s.addTxt}>Add New Shoe</Text>
           </LinearGradient>
         </TouchableOpacity>
-      </LinearGradient>
+      </View>
 
       <FlatList
         data={shoes}
         keyExtractor={item => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={s.list}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <ShoeRow
@@ -116,10 +116,12 @@ const ShoeListScreen = ({ navigation }: Props) => {
           />
         )}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>📭</Text>
-            <Text style={styles.emptyTitle}>No shoes yet</Text>
-            <Text style={styles.emptySubtitle}>Tap "Add New Shoe" to start building your catalog</Text>
+          <View style={s.empty}>
+            <View style={s.emptyIconWrap}>
+              <Icon name="inventory-2" size={48} color="#4B5563" />
+            </View>
+            <Text style={s.emptyTitle}>No shoes yet</Text>
+            <Text style={s.emptySub}>Tap "Add New Shoe" to start building your catalog</Text>
           </View>
         }
       />
@@ -127,92 +129,24 @@ const ShoeListScreen = ({ navigation }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    paddingTop: StatusBar.currentHeight || 44,
-    paddingBottom: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    marginBottom: Spacing.md,
-  },
-  headerBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surfaceElevated,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerBtnText: { fontSize: 18, color: Colors.textPrimary, fontWeight: '700' },
-  headerLabel: { fontSize: FontSizes.xs, color: Colors.textMuted },
-  headerTitle: { fontSize: FontSizes.xxl, fontWeight: '800', color: Colors.textPrimary },
-  countBadge: {
-    marginLeft: 'auto',
-    backgroundColor: Colors.surfaceElevated,
-    borderRadius: Radius.full,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  countBadgeText: { fontSize: FontSizes.md, fontWeight: '700', color: Colors.primaryLight },
-  addBtnWrapper: { ...Shadows.glow },
-  addBtn: { borderRadius: Radius.lg, paddingVertical: 14, alignItems: 'center' },
-  addBtnText: { fontSize: FontSizes.md, fontWeight: '700', color: Colors.white },
-  // List
-  list: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
-  shoeRow: {
-    backgroundColor: Colors.surfaceCard,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
-  },
-  shoeRowLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  shoeRowThumb: {
-    width: 60, height: 60, borderRadius: Radius.md,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: Spacing.md,
-  },
-  shoeRowEmoji: { fontSize: 30 },
-  shoeRowInfo: { flex: 1 },
-  shoeRowBrand: {
-    fontSize: FontSizes.xs, fontWeight: '700',
-    color: Colors.primaryLight, textTransform: 'uppercase', letterSpacing: 0.8,
-  },
-  shoeRowName: { fontSize: FontSizes.md, fontWeight: '600', color: Colors.textPrimary, marginTop: 2 },
-  shoeRowMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  pricePill: {
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.full,
-    paddingHorizontal: 8, paddingVertical: 2,
-  },
-  pricePillText: { fontSize: 11, fontWeight: '700', color: Colors.white },
-  sizesText: { fontSize: 11, color: Colors.textMuted },
-  // Actions
-  shoeRowActions: { flexDirection: 'row', gap: 8, marginLeft: Spacing.sm },
-  editBtn: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: 'rgba(124,58,237,0.15)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  editBtnText: { fontSize: 16 },
-  deleteBtn: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: 'rgba(239,68,68,0.15)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  deleteBtnText: { fontSize: 16 },
-  // Empty
-  emptyState: { flex: 1, alignItems: 'center', paddingTop: 80 },
-  emptyEmoji: { fontSize: 72 },
-  emptyTitle: { fontSize: FontSizes.xl, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.lg },
-  emptySubtitle: { fontSize: FontSizes.md, color: Colors.textSecondary, marginTop: Spacing.xs, textAlign: 'center' },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0F0F1A' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#2D2D4E', backgroundColor: '#0F0F1A' },
+  iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#22223B', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  headerText: { flex: 1 },
+  headerLabel: { fontSize: 11, color: '#6B7280' },
+  headerTitle: { fontSize: 20, fontWeight: '800', color: '#F9FAFB' },
+  countBadge: { backgroundColor: '#22223B', borderRadius: 12, minWidth: 32, height: 28, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  countTxt: { fontSize: 14, fontWeight: '700', color: '#A78BFA' },
+  addWrap: { paddingHorizontal: 16, paddingVertical: 12 },
+  addShadow: { shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10, elevation: 8 },
+  addBtn: { borderRadius: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  addTxt: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  list: { paddingHorizontal: 16, paddingBottom: 40 },
+  empty: { alignItems: 'center', paddingTop: 80 },
+  emptyIconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: '#1E1E35', alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#F9FAFB', marginTop: 16 },
+  emptySub: { fontSize: 14, color: '#9CA3AF', marginTop: 6, textAlign: 'center', lineHeight: 20 },
 });
 
 export default ShoeListScreen;
