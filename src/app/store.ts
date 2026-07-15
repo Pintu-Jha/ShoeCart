@@ -8,7 +8,7 @@ import {
   persistReducer,
   FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER,
 } from 'redux-persist';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import mmkvStorage from './storage';
 
 import authReducer   from '../modules/auth/store/authSlice';
 import shoesReducer  from '../modules/admin/store/shoesSlice';
@@ -17,7 +17,7 @@ import ordersReducer from '../modules/shopper/store/ordersSlice';
 
 const persistConfig = {
   key: 'root',
-  storage: AsyncStorage,
+  storage: mmkvStorage,  // MMKV: ~30x faster than AsyncStorage, synchronous C++ reads
 };
 
 const rootReducer = combineReducers({
