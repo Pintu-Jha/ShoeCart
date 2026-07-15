@@ -1,10 +1,9 @@
 // ─── app/storage.test.ts ─────────────────────────────────────────────────────
-// Tests for the MMKV-backed redux-persist storage adapter.
-// Uses the in-memory __mocks__/react-native-mmkv.js mock automatically.
+// Tests for the AsyncStorage-backed redux-persist storage adapter.
 
 import { reduxStorage as storage } from './storage';
 
-describe('MMKV storage adapter', () => {
+describe('AsyncStorage storage adapter', () => {
   describe('setItem', () => {
     it('stores a value and resolves', async () => {
       await expect(storage.setItem('key1', 'value1')).resolves.toBeUndefined();
