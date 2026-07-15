@@ -3,30 +3,17 @@
 // MMKV is a C++ key-value store — ~30x faster than AsyncStorage,
 // synchronous reads, encrypted, and zero async overhead on app launch.
 
-import { MMKV } from 'react-native-mmkv';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Storage } from 'redux-persist';
 
-// Single shared MMKV instance for the entire app.
-// Use a unique `id` if you ever need separate encrypted stores per role.
-export const mmkv = new MMKV({ id: 'shoecart-store' });
-
-/**
- * redux-persist storage adapter backed by MMKV.
- * Wraps sync MMKV calls in Promises so redux-persist is satisfied.
- */
-const storage: Storage = {
-  setItem: (key: string, value: string): Promise<void> => {
-    mmkv.set(key, value);
-    return Promise.resolve();
+export const reduxStorage: Storage = {
+  setItem: (key: string, value: string) => {
+    return AsyncStorage.setItem(key, value);
   },
-  getItem: (key: string): Promise<string | null | undefined> => {
-    const value = mmkv.getString(key);
-    return Promise.resolve(value ?? null);
+  getItem: (key: string) => {
+    return AsyncStorage.getItem(key);
   },
-  removeItem: (key: string): Promise<void> => {
-    mmkv.delete(key);
-    return Promise.resolve();
+  removeItem: (key: string) => {
+    return AsyncStorage.removeItem(key);
   },
 };
-
-export default storage;

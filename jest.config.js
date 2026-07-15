@@ -1,6 +1,7 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: '@react-native/jest-preset',
+  setupFiles: ['./jest.setup.js'],
 
   // Transform ESM node_modules that ship untranspiled source
   transformIgnorePatterns: [
@@ -8,6 +9,7 @@ module.exports = {
       'react-native|' +
       '@react-native|' +
       '@react-navigation|' +
+      '@react-native-async-storage/async-storage|' +
       'react-redux|' +
       '@reduxjs/toolkit|' +
       'immer|' +

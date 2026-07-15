@@ -6,7 +6,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
+import { useCallback } from 'react';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAppSelector, useAppDispatch } from '../../../app/hooks';
 import { addToCart } from '../store/cartSlice';
 import { UserStackParamList } from '../navigation/UserNavigator';
@@ -26,6 +28,18 @@ const ShoeDetailScreen = ({ route, navigation }: Props) => {
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [added, setAdded]               = useState(false);
   const insets = useSafeAreaInsets();
+
+  useFocusEffect(
+    useCallback(() => {
+      // Reset the added state when returning to this screen
+      setAdded(false);
+
+      if (!shoe || shoe.stock <= 0) {
+        // If they navigate back here and the item is out of stock (or deleted), kick them back to home
+        navigation.popToTop();
+      }
+    }, [shoe, navigation])
+  );
 
   if (!shoe) {
     return (
@@ -66,8 +80,9 @@ const ShoeDetailScreen = ({ route, navigation }: Props) => {
         <View style={s.sheet}>
           <Text style={s.brand}>{shoe.brand}</Text>
           <Text style={s.name}>{shoe.name}</Text>
-          <View style={{ marginTop: Spacing.md }}>
+          <View style={{ marginTop: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <PricePill price={shoe.price} large />
+            <Text style={s.stockBadge}>{shoe.stock} left in stock</Text>
           </View>
           <View style={s.divider} />
           <Text style={s.sectionLabel}>SELECT SIZE</Text>
@@ -102,6 +117,7 @@ const s = StyleSheet.create({
   sheet:        { backgroundColor: Colors.bg, borderTopLeftRadius: Radii.xxl, borderTopRightRadius: Radii.xxl, marginTop: -Radii.xxl, paddingHorizontal: Spacing.xl, paddingTop: Spacing.xl },
   brand:        { fontSize: FontSizes.xs, fontWeight: '800', color: Colors.primaryLight, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 4 },
   name:         { fontSize: FontSizes.h2, fontWeight: '800', color: Colors.textPrimary, lineHeight: 32, letterSpacing: -0.3 },
+  stockBadge:   { fontSize: FontSizes.sm, color: Colors.primaryLight, fontWeight: '700', backgroundColor: 'rgba(92,107,192,0.15)', paddingHorizontal: Spacing.sm, paddingVertical: 4, borderRadius: Radii.sm },
   divider:      { height: 1, backgroundColor: Colors.border, marginVertical: Spacing.xl },
   sectionLabel: { fontSize: FontSizes.xs, fontWeight: '800', color: Colors.textMuted, letterSpacing: 1.5, marginBottom: Spacing.md },
   sizesWrap:    { flexDirection: 'row', flexWrap: 'wrap' },

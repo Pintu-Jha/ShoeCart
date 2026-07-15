@@ -7,6 +7,7 @@ const SEED_SHOE: Shoe = {
   brand: 'Nike',
   name: 'Air Max Test',
   price: 120,
+  stock: 10,
   sizes: [8, 9, 10],
 };
 
@@ -52,6 +53,44 @@ describe('shoesSlice', () => {
       const state   = shoesReducer(undefined, addShoe(SEED_SHOE));
       const deleted = shoesReducer(state, deleteShoe('ghost-id'));
       expect(deleted.items).toHaveLength(3);
+    });
+  });
+
+  describe('placeOrder (extraReducers)', () => {
+    it('deducts stock for items in the order', () => {
+      const { placeOrder } = require('../../shopper/store/ordersSlice');
+      let state = shoesReducer(undefined, addShoe(SEED_SHOE)); // SEED_SHOE has stock: 10
+      
+      const order = {
+        id: 'order-1',
+        total: 120,
+        date: '2023-01-01',
+        items: [
+          { shoeId: 'test-1', size: 9, qty: 3 }
+        ]
+      };
+      
+      state = shoesReducer(state, placeOrder(order));
+      const shoe = state.items.find(s => s.id === 'test-1');
+      expect(shoe?.stock).toBe(7); // 10 - 3 = 7
+    });
+    
+    it('does not reduce stock below 0', () => {
+      const { placeOrder } = require('../../shopper/store/ordersSlice');
+      let state = shoesReducer(undefined, addShoe(SEED_SHOE)); // SEED_SHOE has stock: 10
+      
+      const order = {
+        id: 'order-1',
+        total: 1200,
+        date: '2023-01-01',
+        items: [
+          { shoeId: 'test-1', size: 9, qty: 15 } // ordered more than stock
+        ]
+      };
+      
+      state = shoesReducer(state, placeOrder(order));
+      const shoe = state.items.find(s => s.id === 'test-1');
+      expect(shoe?.stock).toBe(0);
     });
   });
 });

@@ -53,7 +53,7 @@ const ShoeCard = ({ item, onPress }: { item: Shoe; onPress: () => void }) => (
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 const ShoeCatalogScreen = ({ navigation }: Props) => {
-  const shoes     = useAppSelector(s => s.shoes.items);
+  const shoes     = useAppSelector(s => s.shoes.items.filter(shoe => (shoe.stock ?? 0) > 0));
   const cartCount = useAppSelector(s => s.cart.items.reduce((a, i) => a + i.qty, 0));
   const dispatch  = useAppDispatch();
   const insets    = useSafeAreaInsets();

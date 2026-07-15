@@ -58,6 +58,7 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
   const [brand,    setBrand]    = useState(existing?.brand    ?? '');
   const [name,     setName]     = useState(existing?.name     ?? '');
   const [price,    setPrice]    = useState(existing?.price.toString() ?? '');
+  const [stock,    setStock]    = useState(existing?.stock?.toString() ?? '10');
   const [sizes,    setSizes]    = useState<number[]>(existing?.sizes ?? []);
   const [imageUri, setImageUri] = useState(existing?.imageUri ?? '');
 
@@ -69,11 +70,19 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
     if (res.assets?.[0]?.uri) setImageUri(res.assets[0].uri);
   };
 
-  const isValid = brand.trim() && name.trim() && price.trim() && sizes.length > 0;
+  const isValid = brand.trim() && name.trim() && price.trim() && stock.trim() && sizes.length > 0;
 
   const save = () => {
     if (!isValid) return;
-    const data = { id: existing?.id ?? Date.now().toString(), brand: brand.trim(), name: name.trim(), price: parseFloat(price), sizes, imageUri };
+    const data = { 
+      id: existing?.id ?? Date.now().toString(), 
+      brand: brand.trim(), 
+      name: name.trim(), 
+      price: parseFloat(price), 
+      stock: parseInt(stock, 10),
+      sizes, 
+      imageUri 
+    };
     dispatch(existing ? updateShoe(data) : addShoe(data));
     navigation.goBack();
   };
@@ -94,7 +103,8 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
         >
           <Field label="Brand"       value={brand} onChangeText={setBrand} placeholder="e.g. Nike" />
           <Field label="Model Name"  value={name}  onChangeText={setName}  placeholder="e.g. Air Max 270" />
-          <Field label="Price (USD)" value={price} onChangeText={setPrice} placeholder="e.g. 150" keyboardType="decimal-pad" />
+          <Field label="Price (₹)"   value={price} onChangeText={setPrice} placeholder="e.g. 15000" keyboardType="decimal-pad" />
+          <Field label="Total Stock" value={stock} onChangeText={setStock} placeholder="e.g. 10" keyboardType="number-pad" />
 
           <View style={s.section}>
             <Text style={s.sectionLabel}>Available Sizes</Text>

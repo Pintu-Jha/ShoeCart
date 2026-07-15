@@ -9,6 +9,7 @@ export interface Shoe {
   brand: string;
   name: string;
   price: number;
+  stock: number;
   sizes: number[];
   imageUri?: string;
 }

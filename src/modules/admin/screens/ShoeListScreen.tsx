@@ -29,6 +29,7 @@ const ShoeRow = ({ shoe, onEdit, onDelete }: { shoe: Shoe; onEdit: () => void; o
       <View style={r.meta}>
         <PricePill price={shoe.price} />
         <Text style={r.sizes}>{shoe.sizes.length} sizes</Text>
+        <Text style={r.stock}>• {shoe.stock} in stock</Text>
       </View>
     </View>
     <View style={r.actions}>
@@ -51,6 +52,7 @@ const r = StyleSheet.create({
   name:  { fontSize: FontSizes.md, fontWeight: '600', color: Colors.textPrimary, marginBottom: Spacing.xs },
   meta:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   sizes: { fontSize: FontSizes.xs, color: Colors.textMuted },
+  stock: { fontSize: FontSizes.xs, color: Colors.textMuted, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'center' },
 });
 

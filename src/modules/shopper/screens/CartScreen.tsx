@@ -18,6 +18,7 @@ import BadgePill     from '../../../core/components/BadgePill';
 import AppButton     from '../../../core/components/AppButton';
 import Icon          from '../../../core/components/Icon';
 import { Colors, Radii, Spacing, FontSizes } from '../../../core/theme';
+import { formatPrice } from '../../../core/utils';
 
 type Props = NativeStackScreenProps<UserStackParamList, 'Cart'>;
 
@@ -31,8 +32,8 @@ const CartRow = ({ item, name, price, onRemove, onDec, onInc }: RowProps) => (
     <ShoeThumbnail size={60} />
     <View style={r.info}>
       <Text style={r.name}      numberOfLines={1}>{name}</Text>
-      <Text style={r.meta}>Size {item.size}  ·  ${price} each</Text>
-      <Text style={r.subtotal}>${(price * item.qty).toFixed(2)}</Text>
+      <Text style={r.meta}>Size {item.size}  ·  {formatPrice(price)} each</Text>
+      <Text style={r.subtotal}>{formatPrice(price * item.qty)}</Text>
     </View>
     <View style={r.qtyWrap}>
       <TouchableOpacity onPress={onDec} style={r.qtyBtn}><Icon name="remove" size={18} color={Colors.textPrimary} /></TouchableOpacity>
@@ -108,7 +109,12 @@ const CartScreen = ({ navigation }: Props) => {
                   price={shoe.price}
                   onRemove={() => dispatch(removeFromCart({ shoeId: item.shoeId, size: item.size }))}
                   onDec={() => item.qty > 1 && dispatch(updateCartItemQty({ ...item, qty: item.qty - 1 }))}
-                  onInc={() => dispatch(updateCartItemQty({ ...item, qty: item.qty + 1 }))}
+                  onInc={() => {
+                    const totalQtyInCart = cartItems.filter(i => i.shoeId === shoe.id).reduce((sum, i) => sum + i.qty, 0);
+                    if (totalQtyInCart < (shoe.stock ?? 0)) {
+                      dispatch(updateCartItemQty({ ...item, qty: item.qty + 1 }));
+                    }
+                  }}
                 />
               );
             }}
@@ -116,7 +122,7 @@ const CartScreen = ({ navigation }: Props) => {
           <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
             <View style={s.footerTop}>
               <Text style={s.totalLabel}>Total</Text>
-              <Text style={s.totalAmt}>${total.toFixed(2)}</Text>
+              <Text style={s.totalAmt}>{formatPrice(total)}</Text>
             </View>
             <AppButton label="Checkout" iconName="arrow-forward" onPress={handleCheckout} />
           </View>

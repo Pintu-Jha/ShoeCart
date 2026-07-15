@@ -8,7 +8,7 @@ import {
   persistReducer,
   FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER,
 } from 'redux-persist';
-import mmkvStorage from './storage';
+import { reduxStorage } from './storage';
 
 import authReducer   from '../modules/auth/store/authSlice';
 import shoesReducer  from '../modules/admin/store/shoesSlice';
@@ -17,7 +17,7 @@ import ordersReducer from '../modules/shopper/store/ordersSlice';
 
 const persistConfig = {
   key: 'root',
-  storage: mmkvStorage,  // MMKV: ~30x faster than AsyncStorage, synchronous C++ reads
+  storage: reduxStorage,
 };
 
 const rootReducer = combineReducers({

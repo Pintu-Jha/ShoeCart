@@ -10,6 +10,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors, Radii, FontSizes } from '../theme';
 
+import { formatPrice } from '../utils';
+
 interface PricePillProps {
   price: number;
   large?: boolean;
@@ -17,7 +19,7 @@ interface PricePillProps {
 
 const PricePill: React.FC<PricePillProps> = ({ price, large = false }) => (
   <View style={[s.pill, large && s.pillLarge]}>
-    <Text style={[s.text, large && s.textLarge]}>${price}</Text>
+    <Text style={[s.text, large && s.textLarge]}>{formatPrice(price)}</Text>
   </View>
 );
 

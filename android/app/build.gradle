@@ -18,7 +18,7 @@ react {
     // cliFile = file("../../node_modules/react-native/cli.js")
 
     /* react-native-vector-icons: bundle all font files as Android assets */
-    assets = ["../../node_modules/react-native-vector-icons/Fonts"]
+    // assets = ["../../node_modules/react-native-vector-icons/Fonts"]
 
     /* Variants */
     //   The list of variants to that are debuggable. For those we're going to

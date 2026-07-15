@@ -2,9 +2,7 @@
 // Tests for the MMKV-backed redux-persist storage adapter.
 // Uses the in-memory __mocks__/react-native-mmkv.js mock automatically.
 
-jest.mock('react-native-mmkv');
-
-import storage from './storage';
+import { reduxStorage as storage } from './storage';
 
 describe('MMKV storage adapter', () => {
   describe('setItem', () => {
