@@ -17,6 +17,7 @@ interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
   onBack?: () => void;
+  backIconName?: string;
   right?: React.ReactNode;
   paddingTop: number;
 }
@@ -25,6 +26,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   title,
   subtitle,
   onBack,
+  backIconName,
   right,
   paddingTop,
 }) => (
@@ -32,7 +34,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
     {/* Left: back button */}
     {onBack && (
       <TouchableOpacity onPress={onBack} style={s.iconBtn}>
-        <Icon name="arrow-back" size={22} color={Colors.textPrimary} />
+        <Icon name={backIconName || "arrow-back"} size={22} color={Colors.textPrimary} />
       </TouchableOpacity>
     )}
 

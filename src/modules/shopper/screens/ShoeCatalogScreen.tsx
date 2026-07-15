@@ -66,6 +66,7 @@ const ShoeCatalogScreen = ({ navigation }: Props) => {
         subtitle="Welcome back"
         paddingTop={insets.top + 8}
         onBack={() => dispatch(setRole(null))}
+        backIconName="logout"
         right={
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={() => navigation.navigate('Orders')} style={styles.iconBtn}>

@@ -76,6 +76,7 @@ const ShoeListScreen = ({ navigation }: Props) => {
         subtitle="Admin Panel"
         paddingTop={insets.top + 8}
         onBack={() => dispatch(setRole(null))}
+        backIconName="logout"
         right={<BadgePill count={shoes.length} variant="muted" />}
       />
 
