@@ -24,13 +24,13 @@ type Props = NativeStackScreenProps<UserStackParamList, 'Cart'>;
 
 // ─── Cart Row ─────────────────────────────────────────────────────────────────
 interface RowProps {
-  item: CartItem; name: string; price: number;
+  item: CartItem; name: string; price: number; imageUri?: string;
   onRemove: () => void; onDec: () => void; onInc: () => void;
   decDisabled?: boolean; incDisabled?: boolean;
 }
-const CartRow = ({ item, name, price, onRemove, onDec, onInc, decDisabled, incDisabled }: RowProps) => (
+const CartRow = ({ item, name, price, imageUri, onRemove, onDec, onInc, decDisabled, incDisabled }: RowProps) => (
   <View style={r.row}>
-    <ShoeThumbnail size={60} />
+    <ShoeThumbnail size={60} imageUri={imageUri} />
     <View style={r.info}>
       <Text style={r.name}      numberOfLines={1}>{name}</Text>
       <Text style={r.meta}>Size {item.size}  ·  {formatPrice(price)} each</Text>
@@ -108,6 +108,7 @@ const CartScreen = ({ navigation }: Props) => {
                   item={item}
                   name={`${shoe.brand} ${shoe.name}`}
                   price={shoe.price}
+                  imageUri={shoe.imageUri}
                   decDisabled={item.qty <= 1}
                   incDisabled={
                     cartItems.filter(i => i.shoeId === shoe.id).reduce((sum, i) => sum + i.qty, 0) >= (shoe.stock ?? 0)
