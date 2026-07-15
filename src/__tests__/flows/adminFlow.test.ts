@@ -15,6 +15,7 @@ const makeShoe = (overrides: Partial<Shoe> = {}): Shoe => ({
   name:  overrides.name  ?? 'Test Runner',
   price: overrides.price ?? 99,
   sizes: overrides.sizes ?? [8, 9, 10],
+  stock: overrides.stock ?? 10,
   imageUri: overrides.imageUri,
 });
 

@@ -14,10 +14,10 @@ import { Shoe, CartItem, Order }                      from '../../core/types';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 const NIKE: Shoe = {
-  id: 'nike-1', brand: 'Nike', name: 'Air Max 270', price: 150, sizes: [8, 9, 10, 11],
+  id: 'nike-1', brand: 'Nike', name: 'Air Max 270', price: 150, sizes: [8, 9, 10, 11], stock: 10,
 };
 const ADIDAS: Shoe = {
-  id: 'adidas-1', brand: 'Adidas', name: 'Ultraboost 22', price: 190, sizes: [7, 8, 9, 10],
+  id: 'adidas-1', brand: 'Adidas', name: 'Ultraboost 22', price: 190, sizes: [7, 8, 9, 10], stock: 15,
 };
 
 describe('Shopper Flow', () => {
@@ -60,7 +60,7 @@ describe('Shopper Flow', () => {
 
     it('catalog shows admin-added shoes (cross-module state)', () => {
       // Admin adds a new shoe
-      store.dispatch(addShoe({ id: 'new-drop', brand: 'Puma', name: 'RS-X', price: 120, sizes: [9, 10] }));
+      store.dispatch(addShoe({ id: 'new-drop', brand: 'Puma', name: 'RS-X', price: 120, sizes: [9, 10], stock: 5 }));
       // Shopper can see it
       const found = store.getState().shoes.items.find(s => s.id === 'new-drop');
       expect(found).toBeDefined();
