@@ -26,8 +26,9 @@ type Props = NativeStackScreenProps<UserStackParamList, 'Cart'>;
 interface RowProps {
   item: CartItem; name: string; price: number;
   onRemove: () => void; onDec: () => void; onInc: () => void;
+  decDisabled?: boolean; incDisabled?: boolean;
 }
-const CartRow = ({ item, name, price, onRemove, onDec, onInc }: RowProps) => (
+const CartRow = ({ item, name, price, onRemove, onDec, onInc, decDisabled, incDisabled }: RowProps) => (
   <View style={r.row}>
     <ShoeThumbnail size={60} />
     <View style={r.info}>
@@ -36,9 +37,9 @@ const CartRow = ({ item, name, price, onRemove, onDec, onInc }: RowProps) => (
       <Text style={r.subtotal}>{formatPrice(price * item.qty)}</Text>
     </View>
     <View style={r.qtyWrap}>
-      <TouchableOpacity onPress={onDec} style={r.qtyBtn}><Icon name="remove" size={18} color={Colors.textPrimary} /></TouchableOpacity>
+      <TouchableOpacity onPress={onDec} disabled={decDisabled} style={[r.qtyBtn, decDisabled && { opacity: 0.3 }]}><Icon name="remove" size={18} color={Colors.textPrimary} /></TouchableOpacity>
       <Text style={r.qtyVal}>{item.qty}</Text>
-      <TouchableOpacity onPress={onInc} style={r.qtyBtn}><Icon name="add"    size={18} color={Colors.textPrimary} /></TouchableOpacity>
+      <TouchableOpacity onPress={onInc} disabled={incDisabled} style={[r.qtyBtn, incDisabled && { opacity: 0.3 }]}><Icon name="add"    size={18} color={Colors.textPrimary} /></TouchableOpacity>
     </View>
     <TouchableOpacity onPress={onRemove} style={r.removeBtn}>
       <Icon name="close" size={14} color={Colors.error} />
@@ -107,6 +108,10 @@ const CartScreen = ({ navigation }: Props) => {
                   item={item}
                   name={`${shoe.brand} ${shoe.name}`}
                   price={shoe.price}
+                  decDisabled={item.qty <= 1}
+                  incDisabled={
+                    cartItems.filter(i => i.shoeId === shoe.id).reduce((sum, i) => sum + i.qty, 0) >= (shoe.stock ?? 0)
+                  }
                   onRemove={() => dispatch(removeFromCart({ shoeId: item.shoeId, size: item.size }))}
                   onDec={() => item.qty > 1 && dispatch(updateCartItemQty({ ...item, qty: item.qty - 1 }))}
                   onInc={() => {
