@@ -20,9 +20,9 @@ type Props = NativeStackScreenProps<AdminStackParamList, 'ShoeForm'>;
 const SIZES = [6, 7, 8, 9, 10, 11, 12];
 
 // ─── Reusable text field (local to this screen) ───────────────────────────────
-const Field = ({ label, value, onChangeText, placeholder, keyboardType = 'default' }: {
+const Field = ({ label, value, onChangeText, placeholder, keyboardType = 'default', error }: {
   label: string; value: string; onChangeText: (t: string) => void;
-  placeholder?: string; keyboardType?: any;
+  placeholder?: string; keyboardType?: any; error?: string;
 }) => (
   <View style={f.wrap}>
     <Text style={f.label}>{label}</Text>
@@ -33,8 +33,9 @@ const Field = ({ label, value, onChangeText, placeholder, keyboardType = 'defaul
       placeholderTextColor={Colors.textDisabled}
       keyboardType={keyboardType}
       returnKeyType="next"
-      style={f.input}
+      style={[f.input, error ? f.inputError : undefined]}
     />
+    {!!error && <Text style={f.error}>{error}</Text>}
   </View>
 );
 
@@ -46,6 +47,8 @@ const f = StyleSheet.create({
     borderRadius: Radii.md, paddingHorizontal: Spacing.md, paddingVertical: 13,
     color: Colors.textPrimary, fontSize: FontSizes.base,
   },
+  inputError: { borderColor: Colors.error },
+  error: { fontSize: FontSizes.xs, color: Colors.error, marginTop: 4, marginLeft: 2 },
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -70,7 +73,16 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
     if (res.assets?.[0]?.uri) setImageUri(res.assets[0].uri);
   };
 
-  const isValid = brand.trim() && name.trim() && price.trim() && stock.trim() && sizes.length > 0;
+  const parsedPrice = parseFloat(price);
+  const parsedStock = parseInt(stock, 10);
+  const isPriceValid = !isNaN(parsedPrice) && parsedPrice > 0;
+  const isStockValid = !isNaN(parsedStock) && parsedStock >= 0;
+
+  const isValid = brand.trim().length > 0 && 
+                  name.trim().length > 0 && 
+                  isPriceValid && 
+                  isStockValid && 
+                  sizes.length > 0;
 
   const save = () => {
     if (!isValid) return;
@@ -78,8 +90,8 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
       id: existing?.id ?? Date.now().toString(), 
       brand: brand.trim(), 
       name: name.trim(), 
-      price: parseFloat(price), 
-      stock: parseInt(stock, 10),
+      price: parsedPrice, 
+      stock: parsedStock,
       sizes, 
       imageUri 
     };
@@ -101,10 +113,10 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Field label="Brand"       value={brand} onChangeText={setBrand} placeholder="e.g. Nike" />
-          <Field label="Model Name"  value={name}  onChangeText={setName}  placeholder="e.g. Air Max 270" />
-          <Field label="Price (₹)"   value={price} onChangeText={setPrice} placeholder="e.g. 15000" keyboardType="decimal-pad" />
-          <Field label="Total Stock" value={stock} onChangeText={setStock} placeholder="e.g. 10" keyboardType="number-pad" />
+          <Field label="Brand"       value={brand} onChangeText={setBrand} placeholder="e.g. Nike" error={brand.length > 0 && brand.trim().length === 0 ? 'Brand is required' : ''} />
+          <Field label="Model Name"  value={name}  onChangeText={setName}  placeholder="e.g. Air Max 270" error={name.length > 0 && name.trim().length === 0 ? 'Model name is required' : ''} />
+          <Field label="Price (₹)"   value={price} onChangeText={setPrice} placeholder="e.g. 15000" keyboardType="decimal-pad" error={price.length > 0 && !isPriceValid ? 'Please enter a valid price > 0' : ''} />
+          <Field label="Total Stock" value={stock} onChangeText={setStock} placeholder="e.g. 10" keyboardType="number-pad" error={stock.length > 0 && !isStockValid ? 'Please enter a valid stock amount' : ''} />
 
           <View style={s.section}>
             <Text style={s.sectionLabel}>Available Sizes</Text>
