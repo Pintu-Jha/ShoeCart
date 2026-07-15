@@ -28,5 +28,5 @@ module.exports = {
     'react-native-vector-icons/(.*)': '<rootDir>/__mocks__/react-native-vector-icons.js',
   },
 
-  testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
+  testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/', '/__tests__/helpers/'],
 };
