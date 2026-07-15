@@ -3,7 +3,6 @@
  * Uses React's built-in react-test-renderer (no extra deps needed).
  */
 
-jest.mock('react-native-mmkv');
 jest.mock('react-native-linear-gradient', () => 'LinearGradient');
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: any) => children,

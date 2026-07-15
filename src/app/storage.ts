@@ -1,7 +1,5 @@
 // ─── src/app/storage.ts ───────────────────────────────────────────────────────
-// MMKV-backed redux-persist storage adapter.
-// MMKV is a C++ key-value store — ~30x faster than AsyncStorage,
-// synchronous reads, encrypted, and zero async overhead on app launch.
+// AsyncStorage-backed redux-persist storage adapter.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Storage } from 'redux-persist';
