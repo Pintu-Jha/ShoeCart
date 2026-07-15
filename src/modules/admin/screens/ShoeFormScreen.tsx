@@ -11,9 +11,9 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { addShoe, updateShoe } from '../store/shoesSlice';
 import { AdminStackParamList } from '../navigation/AdminNavigator';
 import ScreenHeader from '../../../core/components/ScreenHeader';
-import SizeChip     from '../../../core/components/SizeChip';
-import AppButton    from '../../../core/components/AppButton';
-import Icon         from '../../../core/components/Icon';
+import SizeChip from '../../../core/components/SizeChip';
+import AppButton from '../../../core/components/AppButton';
+import Icon from '../../../core/components/Icon';
 import { Colors, Radii, Spacing, FontSizes } from '../../../core/theme';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'ShoeForm'>;
@@ -40,7 +40,7 @@ const Field = ({ label, value, onChangeText, placeholder, keyboardType = 'defaul
 );
 
 const f = StyleSheet.create({
-  wrap:  { marginBottom: Spacing.lg },
+  wrap: { marginBottom: Spacing.lg },
   label: { fontSize: FontSizes.xs, fontWeight: '800', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Spacing.xs },
   input: {
     backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border,
@@ -53,16 +53,16 @@ const f = StyleSheet.create({
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 const ShoeFormScreen = ({ route, navigation }: Props) => {
-  const { shoeId }  = route.params;
-  const existing    = useAppSelector(s => s.shoes.items.find(s => s.id === shoeId));
-  const dispatch    = useAppDispatch();
-  const insets      = useSafeAreaInsets();
+  const { shoeId } = route.params;
+  const existing = useAppSelector(s => s.shoes.items.find(s => s.id === shoeId));
+  const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
 
-  const [brand,    setBrand]    = useState(existing?.brand    ?? '');
-  const [name,     setName]     = useState(existing?.name     ?? '');
-  const [price,    setPrice]    = useState(existing?.price.toString() ?? '');
-  const [stock,    setStock]    = useState(existing?.stock?.toString() ?? '10');
-  const [sizes,    setSizes]    = useState<number[]>(existing?.sizes ?? []);
+  const [brand, setBrand] = useState(existing?.brand ?? '');
+  const [name, setName] = useState(existing?.name ?? '');
+  const [price, setPrice] = useState(existing?.price.toString() ?? '');
+  const [stock, setStock] = useState(existing?.stock?.toString() ?? '10');
+  const [sizes, setSizes] = useState<number[]>(existing?.sizes ?? []);
   const [imageUri, setImageUri] = useState(existing?.imageUri ?? '');
 
   const toggle = (size: number) =>
@@ -78,22 +78,22 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
   const isPriceValid = !isNaN(parsedPrice) && parsedPrice > 0;
   const isStockValid = !isNaN(parsedStock) && parsedStock >= 0;
 
-  const isValid = brand.trim().length > 0 && 
-                  name.trim().length > 0 && 
-                  isPriceValid && 
-                  isStockValid && 
-                  sizes.length > 0;
+  const isValid = brand.trim().length > 0 &&
+    name.trim().length > 0 &&
+    isPriceValid &&
+    isStockValid &&
+    sizes.length > 0;
 
   const save = () => {
     if (!isValid) return;
-    const data = { 
-      id: existing?.id ?? Date.now().toString(), 
-      brand: brand.trim(), 
-      name: name.trim(), 
-      price: parsedPrice, 
+    const data = {
+      id: existing?.id ?? Date.now().toString(),
+      brand: brand.trim(),
+      name: name.trim(),
+      price: parsedPrice,
       stock: parsedStock,
-      sizes, 
-      imageUri 
+      sizes,
+      imageUri
     };
     dispatch(existing ? updateShoe(data) : addShoe(data));
     navigation.goBack();
@@ -113,9 +113,9 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Field label="Brand"       value={brand} onChangeText={setBrand} placeholder="e.g. Nike" error={brand.length > 0 && brand.trim().length === 0 ? 'Brand is required' : ''} />
-          <Field label="Model Name"  value={name}  onChangeText={setName}  placeholder="e.g. Air Max 270" error={name.length > 0 && name.trim().length === 0 ? 'Model name is required' : ''} />
-          <Field label="Price (₹)"   value={price} onChangeText={setPrice} placeholder="e.g. 15000" keyboardType="decimal-pad" error={price.length > 0 && !isPriceValid ? 'Please enter a valid price > 0' : ''} />
+          <Field label="Brand" value={brand} onChangeText={setBrand} placeholder="e.g. Nike" error={brand.length > 0 && brand.trim().length === 0 ? 'Brand is required' : ''} />
+          <Field label="Model Name" value={name} onChangeText={setName} placeholder="e.g. Air Max 270" error={name.length > 0 && name.trim().length === 0 ? 'Model name is required' : ''} />
+          <Field label="Price (₹)" value={price} onChangeText={setPrice} placeholder="e.g. 15000" keyboardType="decimal-pad" error={price.length > 0 && !isPriceValid ? 'Please enter a valid price > 0' : ''} />
           <Field label="Total Stock" value={stock} onChangeText={setStock} placeholder="e.g. 10" keyboardType="number-pad" error={stock.length > 0 && !isStockValid ? 'Please enter a valid stock amount' : ''} />
 
           <View style={s.section}>
@@ -147,13 +147,13 @@ const ShoeFormScreen = ({ route, navigation }: Props) => {
 };
 
 const s = StyleSheet.create({
-  root:         { flex: 1, backgroundColor: Colors.bg },
-  form:         { padding: Spacing.lg },
-  section:      { marginBottom: Spacing.xl },
+  root: { flex: 1, backgroundColor: Colors.bg },
+  form: { padding: Spacing.lg },
+  section: { marginBottom: Spacing.xl },
   sectionLabel: { fontSize: FontSizes.xs, fontWeight: '800', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Spacing.md },
-  sizeGrid:     { flexDirection: 'row', flexWrap: 'wrap' },
-  warn:         { fontSize: FontSizes.sm, color: Colors.error, marginTop: 4 },
-  imagePicker:  {
+  sizeGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  warn: { fontSize: FontSizes.sm, color: Colors.error, marginTop: 4 },
+  imagePicker: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border,
     borderRadius: Radii.md, padding: Spacing.md,
