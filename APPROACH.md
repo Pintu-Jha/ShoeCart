@@ -56,20 +56,37 @@ This document explains the technical approach taken to fulfill the ShoeCart requ
 
 ## 🔮 Future Improvements
 
-If more time were allocated, here are the key improvements that would be implemented:
+If given more time, I would add the following improvements to make the application production-ready:
 
 1. **Backend Integration (API)**
-   - Replace Redux Persist with actual remote database storage (e.g., Firebase, PostgreSQL via an Express API).
-   - Use `RTK Query` or `React Query` for data fetching and caching to eliminate manual loading states.
+   Replace Redux-persisted mock data with a real backend database (e.g., Firebase, Supabase, or PostgreSQL via an Express API). Use `RTK Query` or `React Query` for data fetching and caching to eliminate manual loading states.
 
-2. **Actual Authentication**
-   - The current role-switching mechanic acts as a mockup. We would integrate JSON Web Tokens (JWT) or Firebase Auth to implement secure logins, verifying admin privileges on a real server.
+2. **Proper Authentication**
+   The current role-switching mechanic acts as a mockup. Implement JWT-based authentication or Firebase Auth for securing the Admin routes and verifying privileges on a real server.
 
-3. **Performance Optimization**
-   - The `CartScreen` currently calculates total price recursively inside the component body using `.reduce`. With thousands of cart entries, this could cause frame drops. Implementing RTK's `createSelector` (reselect) would memoize this calculation.
+3. **Search & Filtering**
+   Add search capabilities by brand or name, and filtering by available size on the Shopper Catalog screen.
 
-4. **Animations & Micro-interactions**
-   - Implementing `react-native-reanimated` to add smooth layout transitions when items are added to the cart or when navigating between pages.
+4. **Pagination**
+   Implement infinite scrolling for the shoe catalog and past orders lists.
 
-5. **Image Uploads**
-   - Currently, adding a shoe image relies on local device URIs via `react-native-image-picker`. In production, these images would be multipart-uploaded to an AWS S3 bucket or Cloudinary, storing the secure CDN URL in the database rather than a temporary local filepath.
+5. **Enhanced Image Handling**
+   Currently, adding a shoe image relies on local device URIs. In production, compress images before upload and store them in a cloud bucket (e.g., AWS S3, Cloudinary, Firebase Storage).
+
+6. **Order Status Tracking**
+   Add robust statuses like "Processing", "Shipped", and "Delivered" to the user's order history.
+
+7. **Form Validation**
+   Integrate Formik and Yup for complex, robust form validation in the Admin flow.
+
+8. **Test Coverage & E2E**
+   Expand unit tests for components and add robust end-to-end (E2E) tests using Detox or Maestro to test the app visually on simulators.
+
+9. **Accessibility**
+   Perform a thorough accessibility pass for screen readers, voice-over, and color contrast ratios.
+
+10. **Performance Optimization**
+    The `CartScreen` currently calculates total price recalculations inside the component body using `.reduce`. With thousands of cart entries, implementing RTK's `createSelector` (reselect) would memoize this calculation to prevent frame drops.
+
+11. **Animations & Micro-interactions**
+    Implementing `react-native-reanimated` to add smooth layout transitions when items are added to the cart or when navigating between pages.
